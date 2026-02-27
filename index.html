@@ -1,0 +1,4037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Learning App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind for AI Chat -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- YouTube Player API -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+    
+    <style>
+        :root { 
+            --primary: #6C63FF; 
+            --primary-grad: linear-gradient(135deg, #8A2BE2 0%, #6C63FF 100%);
+            --bg: #F4F6F9;
+            --text-dark: #2D3436;
+            --text-light: #B2BEC3;
+            --white: #FFFFFF;
+            --card-shadow: 0 10px 40px -10px rgba(0,0,0,0.05);
+            --success: #00B894;
+            --danger: #FF6B6B;
+            --warning: #FFD166;
+            --test: #FF8C42;
+            --gold: #FFD700;
+            --silver: #C0C0C0;
+            --bronze: #CD7F32;
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins', sans-serif; -webkit-tap-highlight-color:transparent; }
+        body { background: var(--bg); color: var(--text-dark); padding-bottom: 90px; }
+
+        /* BUTTONS */
+        .btn { padding: 14px; border-radius: 16px; font-weight: 600; cursor: pointer; border: none; width: 100%; transition: 0.2s; background: var(--primary-grad); color: white; display:block; text-align:center; box-shadow: 0 5px 15px rgba(108, 99, 255, 0.3); }
+        .btn:active { transform: scale(0.97); }
+        .btn-outline { background: transparent; border: 2px solid #E0E0E0; color: #636E72; box-shadow: none; }
+        .btn-success { background: var(--success); box-shadow: 0 5px 15px rgba(0, 184, 148, 0.3); }
+        .btn-free { background: linear-gradient(135deg, #00B894 0%, #00a085 100%); box-shadow: 0 5px 15px rgba(0, 184, 148, 0.3); }
+        .btn-test { background: linear-gradient(135deg, #FF8C42 0%, #FF6B4A 100%); box-shadow: 0 5px 15px rgba(255, 140, 66, 0.3); }
+
+        /* AUTH SCREEN */
+        #auth-screen { position: fixed; inset: 0; background: var(--white); z-index: 5000; padding: 40px 30px; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+        .input-box { width: 100%; background: #F8F9FE; border: 2px solid transparent; color: #2D3436; padding: 16px; border-radius: 14px; margin-bottom: 15px; outline: none; font-size: 1rem; transition: 0.3s; font-weight: 500; }
+        .input-box:focus { background: #fff; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(108, 99, 255, 0.1); }
+        
+        /* HEADER */
+        header { 
+            position: sticky; top: 0; 
+            background: rgba(244, 246, 249, 0.95); backdrop-filter: blur(15px); 
+            z-index: 900; padding: 15px 20px; 
+            display: flex; justify-content: space-between; align-items: center; 
+            border-bottom: 1px solid rgba(0,0,0,0.05); 
+        }
+
+        #header-logo { 
+            width: 36px; 
+            height: 36px; 
+            min-width: 36px;
+            border-radius: 8px; 
+            margin-right: 12px; 
+            object-fit: cover;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1); 
+            display: none;
+        }
+        
+        /* PROMO BANNER */
+        .promo-scroll { 
+            display: flex; 
+            gap: 15px; 
+            overflow-x: auto; 
+            padding: 15px 20px; 
+            scrollbar-width: none;
+            scroll-behavior: smooth;
+        }
+        .promo-scroll::-webkit-scrollbar { 
+            height: 4px; 
+        }
+        .promo-scroll::-webkit-scrollbar-track { 
+            background: #f1f1f1; 
+            border-radius: 10px; 
+        }
+        .promo-scroll::-webkit-scrollbar-thumb { 
+            background: var(--primary); 
+            border-radius: 10px; 
+        }
+        .promo-card { 
+            min-width: 85vw; 
+            height: 180px; 
+            border-radius: 20px; 
+            background-size: cover; 
+            background-position: center; 
+            border: 1px solid white; 
+            box-shadow: var(--card-shadow);
+            flex-shrink: 0;
+            cursor: pointer;
+            position: relative;
+        }
+        .promo-count { 
+            position: absolute; 
+            bottom: 10px; 
+            right: 10px; 
+            background: rgba(0,0,0,0.7); 
+            color: white; 
+            padding: 2px 8px; 
+            border-radius: 10px; 
+            font-size: 0.7rem; 
+        }
+        
+        /* CHIPS */
+        .chip { background: white; padding: 10px 20px; border-radius: 25px; margin-right: 10px; display: inline-block; cursor:pointer; font-size: 0.9rem; font-weight: 600; color: #636E72; border: 1px solid #EFEFEF; box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
+        .chip.active { background: var(--primary-grad); color: white; border-color: transparent; box-shadow: 0 5px 15px rgba(108, 99, 255, 0.3); }
+        .chip-con { overflow-x: auto; white-space: nowrap; padding: 5px 20px 20px; }
+
+        /* CARDS */
+        .card { background: white; border-radius: 24px; padding: 0; margin-bottom: 20px; border: 1px solid #fff; box-shadow: var(--card-shadow); overflow: hidden; transition: transform 0.2s; }
+        .card:active { transform: scale(0.98); }
+        .card-body { padding: 15px 20px; }
+        .course-img { width: 100%; height: 180px; object-fit: cover; background: #EEE; }
+        
+        /* NAV BAR */
+        .nav-bar { 
+            position: fixed; bottom: 20px; left: 20px; right: 20px; 
+            height: 75px; background: rgba(255,255,255,0.95); 
+            backdrop-filter: blur(15px); 
+            display: flex; 
+            justify-content: space-around; 
+            align-items: center; 
+            border-radius: 25px; 
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15); 
+            z-index: 1000; 
+            padding: 0 5px;
+        }
+        .nav-icon { 
+            color: #B2BEC3; 
+            font-size: 1rem; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            gap: 4px; 
+            cursor:pointer; 
+            padding: 8px 5px;
+            border-radius: 12px;
+            transition: all 0.3s;
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+        .nav-icon.active { 
+            color: var(--primary); 
+            background: rgba(108, 99, 255, 0.1);
+            transform: translateY(-5px);
+        }
+        .nav-icon i { font-size: 1.2rem; }
+        .nav-text { font-size: 0.65rem; font-weight: 600; }
+        
+        /* BADGE STYLES */
+        .badge-yellow {
+            position: absolute;
+            top: -2px;
+            right: 5px;
+            width: 12px;
+            height: 12px;
+            background: #FFD166;
+            border: 2px solid white;
+            border-radius: 50%;
+            animation: pulse-yellow 1.5s infinite;
+        }
+        .badge-red {
+            position: absolute;
+            top: -2px;
+            right: 5px;
+            width: 12px;
+            height: 12px;
+            background: #FF6B6B;
+            border: 2px solid white;
+            border-radius: 50%;
+            animation: pulse-red 1.5s infinite;
+        }
+        @keyframes pulse-yellow {
+            0% { box-shadow: 0 0 0 0 rgba(255, 209, 102, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 209, 102, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 209, 102, 0); }
+        }
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 107, 107, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0); }
+        }
+        
+        /* ONLINE USERS DISPLAY */
+        .online-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(0, 184, 148, 0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: #00B894;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            background: #00B894;
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse 2s infinite;
+        }
+
+        /* LEADERBOARD STYLES */
+        .leaderboard-card {
+            background: white;
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .rank-1 {
+            background: linear-gradient(135deg, #FFD700, #FDB931);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+        .rank-2 {
+            background: linear-gradient(135deg, #C0C0C0, #A0A0A0);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+        .rank-3 {
+            background: linear-gradient(135deg, #CD7F32, #B87333);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+        .crown-icon {
+            font-size: 1.2rem;
+            margin-right: 5px;
+        }
+        
+        /* SCREENS & MODALS */
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.3); backdrop-filter: blur(5px); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .modal-content { background: white; width: 100%; max-width: 500px; border-radius: 24px; padding: 30px; max-height: 90vh; overflow-y: auto; box-shadow: 0 -10px 40px rgba(0,0,0,0.1); animation: slideUp 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        
+        .screen { display: none; padding-bottom: 100px; animation: fade 0.3s; }
+        @keyframes fade { from{opacity:0}to{opacity:1} }
+
+        /* TOAST */
+        #toast-box { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); background: #2D3436; color: white; padding: 12px 24px; border-radius: 50px; opacity: 0; pointer-events: none; transition: 0.3s; z-index: 5000; box-shadow: 0 10px 20px rgba(0,0,0,0.2); font-weight: 600; }
+        
+        /* NOTIFICATIONS */
+        .notif-item { 
+            padding: 15px; 
+            border-bottom: 1px solid #f0f0f0; 
+            display: flex; 
+            gap: 15px; 
+            align-items: flex-start; 
+            background: white;
+            transition: background 0.2s;
+        }
+        .notif-item:hover { background: #f9f9f9; }
+        .notif-icon { 
+            width: 40px; 
+            height: 40px; 
+            border-radius: 12px; 
+            background: rgba(108, 99, 255, 0.1); 
+            color: var(--primary); 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        .notif-content { flex: 1; }
+        .notif-message { 
+            font-weight: 600; 
+            color: var(--primary);
+            font-size: 0.95rem; 
+            margin-bottom: 5px;
+            line-height: 1.4;
+        }
+        .notif-time { 
+            font-size: 0.75rem; 
+            color: #888; 
+            margin-top: 5px;
+        }
+        .new-notif { 
+            background: rgba(108, 99, 255, 0.05); 
+            border-left: 3px solid var(--primary);
+        }
+        .no-notifications {
+            text-align: center;
+            padding: 60px 20px;
+            color: #aaa;
+        }
+        
+        /* VIDEO PLAYER */
+        .video-player-container {
+            position: relative;
+            width: 100%;
+            background: #000;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        
+        #youtube-player {
+            width: 100%;
+            height: 200px;
+            border: none;
+        }
+        
+        .video-controls {
+            position: absolute;
+            bottom: 10px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            z-index: 10;
+        }
+        
+        .control-btn {
+            background: rgba(0,0,0,0.7);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8rem;
+        }
+        
+        .speed-control {
+            background: rgba(0,0,0,0.7);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        
+        .video-fullscreen-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 12px;
+            cursor: pointer;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8rem;
+        }
+        
+        /* LIVE STREAM */
+        .live-video-container {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 15px 0;
+            background: #000;
+        }
+        
+        .live-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: #FF6B6B;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            animation: pulse 2s infinite;
+        }
+        
+        /* FREE LECTURES STYLES */
+        .free-video-item {
+            background: white;
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid #f0f0f0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .free-video-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            border-color: var(--success);
+        }
+        
+        .free-video-thumb {
+            width: 100%;
+            height: 150px;
+            border-radius: 12px;
+            object-fit: cover;
+            margin-bottom: 10px;
+            background: #EEE;
+        }
+        
+        .free-video-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #2D3436;
+            margin-bottom: 5px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .free-video-category {
+            font-size: 0.75rem;
+            color: var(--primary);
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        
+        .free-video-desc {
+            font-size: 0.85rem;
+            color: #888;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        /* PARTICLES FOR CONFETTI */
+        .particle {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: fall linear forwards;
+            z-index: 10000;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+        
+        /* ANIMATIONS */
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 107, 107, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0); }
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* AI REDIRECT PAGE STYLES */
+        #ai-redirect-page {
+            position: fixed;
+            inset: 0;
+            background: #000000;
+            z-index: 20000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .ai-redirect-content {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .ai-redirect-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255,255,255,0.1);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .wa-btn { 
+            position: fixed; 
+            bottom: 20px; 
+            right: 20px; 
+            background: #25d366; 
+            color: white; 
+            padding: 12px 25px; 
+            border-radius: 50px; 
+            text-decoration: none; 
+            font-weight: bold; 
+            font-family: sans-serif; 
+            z-index: 20001; 
+            display: none;
+        }
+        
+        /* GROUP CHAT STYLES */
+        #group-chat-container {
+            position: fixed;
+            inset: 0;
+            background: #f0f0f0;
+            z-index: 10000;
+            display: none;
+            flex-direction: column;
+        }
+        
+        .group-chat-header {
+            background: var(--primary-grad);
+            padding: 15px 20px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .group-chat-back-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+        
+        .group-chat-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        
+        .group-chat-info {
+            flex: 1;
+        }
+        
+        .group-chat-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .group-chat-status {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+        
+        .group-chat-messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background: #f0f0f0;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .group-message {
+            max-width: 80%;
+            margin: 5px 0;
+            padding: 10px 15px;
+            border-radius: 18px;
+            position: relative;
+            animation: fadeInUp 0.3s;
+            word-wrap: break-word;
+            transition: background 0.3s;
+            cursor: pointer;
+        }
+        
+        .group-message.long-press-active {
+            background: rgba(255, 107, 107, 0.2);
+            transform: scale(0.98);
+        }
+        
+        .group-user-message {
+            background: var(--primary-grad);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+            margin-left: auto;
+            margin-right: 10px;
+        }
+        
+        .group-other-message {
+            background: white;
+            color: #333;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+            margin-right: auto;
+            margin-left: 10px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .group-message-sender {
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 3px;
+            color: #666;
+            padding-left: 5px;
+        }
+        
+        .group-message-content {
+            margin: 5px 0;
+        }
+        
+        .group-message-time {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            margin-top: 5px;
+            text-align: right;
+        }
+        
+        .group-message-image {
+            max-width: 250px;
+            max-height: 250px;
+            border-radius: 10px;
+            margin: 5px 0;
+            cursor: pointer;
+        }
+        
+        .group-message-video {
+            max-width: 250px;
+            max-height: 250px;
+            border-radius: 10px;
+            margin: 5px 0;
+        }
+        
+        .group-chat-input-container {
+            background: white;
+            padding: 10px 15px;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+        
+        .group-chat-textarea {
+            flex: 1;
+            border: none;
+            background: #f5f5f5;
+            border-radius: 20px;
+            padding: 12px 15px;
+            resize: none;
+            max-height: 100px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        
+        .group-send-btn {
+            background: var(--primary-grad);
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        
+        .group-attachment-btn {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 1.3rem;
+            cursor: pointer;
+            padding: 8px;
+        }
+        
+        .group-chat-clear-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            margin-left: 5px;
+        }
+        
+        /* CHAT MAIN SCREEN */
+        .chat-option-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid #f0f0f0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .chat-option-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            border-color: var(--primary);
+        }
+        
+        .chat-option-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            margin-bottom: 15px;
+        }
+        
+        .chat-option-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2D3436;
+            margin-bottom: 5px;
+        }
+        
+        .chat-option-desc {
+            font-size: 0.85rem;
+            color: #888;
+            line-height: 1.4;
+        }
+        
+        /* BACK BUTTON */
+        .back-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            color: #495057;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 15px 0;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        
+        .back-btn:hover {
+            background: #e9ecef;
+            border-color: #dee2e6;
+        }
+        
+        /* POLL STYLES */
+        .poll-option {
+            background: #f5f6fa;
+            border-radius: 12px;
+            padding: 12px;
+            margin: 8px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .poll-option.selected {
+            background: rgba(108, 99, 255, 0.1);
+            border-color: var(--primary);
+        }
+        
+        .poll-option.correct {
+            background: rgba(0, 184, 148, 0.2);
+            border-color: #00B894;
+        }
+        
+        .poll-option.wrong {
+            background: rgba(255, 107, 107, 0.2);
+            border-color: #FF6B6B;
+        }
+        
+        .poll-option:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        /* FREE LECTURES SCREEN */
+        .free-category-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid #f0f0f0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .free-category-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            border-color: var(--success);
+        }
+        
+        .free-category-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #00B894 0%, #00a085 100%);
+        }
+        
+        .free-category-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2D3436;
+            margin-bottom: 5px;
+        }
+        
+        .free-category-desc {
+            font-size: 0.85rem;
+            color: #888;
+            line-height: 1.4;
+        }
+        
+        .free-video-count {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        /* PROFILE SECTION */
+        .profile-upload-btn {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: var(--primary);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border: 2px solid white;
+        }
+        
+        .support-whatsapp {
+            background: #25D366;
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .support-whatsapp i {
+            font-size: 1.5rem;
+        }
+        
+        .support-whatsapp span {
+            flex: 1;
+        }
+        
+        /* ANTI-CHEAT */
+        .test-container.noselect {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -khtml-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        
+        .test-container * {
+            pointer-events: auto;
+        }
+        
+        /* TEST TABS */
+        .test-tabs {
+            display: flex;
+            background: white;
+            border-radius: 12px;
+            padding: 5px;
+            margin: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .test-tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px 5px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #888;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .test-tab.active {
+            background: linear-gradient(135deg, #FF8C42, #FF6B4A);
+            color: white;
+        }
+        
+        .test-tab i {
+            margin-right: 5px;
+        }
+        
+        .test-tab-content {
+            display: none;
+            padding: 15px;
+        }
+        
+        .test-tab-content.active {
+            display: block;
+        }
+        
+        /* ANSWER REVIEW */
+        .answer-review-item {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 5px solid #ddd;
+        }
+        
+        .answer-review-item.correct {
+            border-left-color: #00B894;
+        }
+        
+        .answer-review-item.wrong {
+            border-left-color: #FF6B6B;
+        }
+        
+        .answer-review-question {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .answer-review-options {
+            margin: 10px 0;
+        }
+        
+        .answer-review-option {
+            padding: 8px;
+            border-radius: 8px;
+            margin-bottom: 5px;
+        }
+        
+        .answer-review-option.user-selected {
+            background: rgba(108, 99, 255, 0.1);
+            border: 1px solid var(--primary);
+        }
+        
+        .answer-review-option.correct {
+            background: rgba(0, 184, 148, 0.1);
+            border: 1px solid #00B894;
+        }
+        
+        .answer-review-option.wrong {
+            background: rgba(255, 107, 107, 0.1);
+            border: 1px solid #FF6B6B;
+        }
+        
+        .answer-review-status {
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+        
+        .answer-review-status.correct {
+            color: #00B894;
+        }
+        
+        .answer-review-status.wrong {
+            color: #FF6B6B;
+        }
+
+        /* Test System Styles */
+        .test-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid #f0f0f0;
+        }
+        .test-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            border-color: var(--test);
+        }
+        .test-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: var(--test);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+        .test-topic-card {
+            background: #f9f9f9;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 10px 0;
+            cursor: pointer;
+            border-left: 4px solid var(--test);
+        }
+        .test-topic-card:hover {
+            background: #f0f0f0;
+        }
+        .test-topic-card.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .test-container {
+            position: fixed;
+            inset: 0;
+            background: white;
+            z-index: 5000;
+            display: none;
+            flex-direction: column;
+        }
+        .test-header {
+            background: var(--test);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .test-question {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        .test-question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 20px 0;
+        }
+        .test-question-image {
+            max-width: 100%;
+            max-height: 250px;
+            border-radius: 12px;
+            margin: 15px 0;
+        }
+        .test-option {
+            background: #f5f6fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .test-option:hover {
+            background: #e0e0e0;
+        }
+        .test-option.selected {
+            background: rgba(108, 99, 255, 0.2);
+            border-color: var(--primary);
+        }
+        .test-timer {
+            font-size: 1.2rem;
+            font-weight: 700;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+        .test-progress {
+            height: 4px;
+            background: rgba(255,255,255,0.3);
+            position: relative;
+        }
+        .test-progress-bar {
+            height: 100%;
+            background: white;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .test-warning {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.9);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            font-size: 1.5rem;
+            text-align: center;
+            padding: 20px;
+        }
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+        .leaderboard-rank {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            margin-right: 15px;
+        }
+        .leaderboard-rank.gold { background: #FFD700; color: #2D3436; }
+        .leaderboard-rank.silver { background: #C0C0C0; color: #2D3436; }
+        .leaderboard-rank.bronze { background: #CD7F32; color: white; }
+        .leaderboard-user-img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 15px;
+        }
+        .leaderboard-user-info {
+            flex: 1;
+        }
+        .leaderboard-user-name {
+            font-weight: 600;
+        }
+        .leaderboard-stats {
+            font-size: 0.8rem;
+            color: #888;
+        }
+        .leaderboard-score {
+            font-weight: 700;
+            color: var(--test);
+        }
+        .user-rank-card {
+            background: linear-gradient(135deg, #FF8C42, #FF6B4A);
+            color: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- AUTH SCREEN -->
+    <div id="auth-screen">
+        <img id="auth-logo" style="width:80px; height:80px; object-fit:contain; border-radius:20px; margin: 0 auto 25px; display:none; box-shadow: 0 10px 30px rgba(108, 99, 255, 0.2);">
+        <h1 id="auth-title" style="font-size: 2rem; color: #2D3436; margin-bottom: 5px;">Learning App</h1>
+        <p style="color: #888; margin-bottom: 30px; font-weight: 500;">Login to continue your journey</p>
+        
+        <input class="input-box" type="text" id="a-name" placeholder="Full Name" style="display: none;">
+        <input class="input-box" type="email" id="a-email" placeholder="Email Address">
+        <input class="input-box" type="password" id="a-pass" placeholder="Password">
+        
+        <button class="btn" onclick="submitAuth()" id="btn-auth">Sign In</button>
+        <div class="toggle-txt" onclick="toggleMode()" style="margin-top: 20px; font-size: 0.9rem; color: #888;">
+            <span id="txt-mode" style="color:var(--primary); font-weight:700;">Create new account</span>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="main-app" style="display:none;">
+        <header>
+            <div style="display:flex; align-items:center;">
+                <img id="header-logo" src="" style="display:none;">
+                <div style="overflow: hidden;">
+                    <h3 id="app-title-head" style="font-size:1.1rem; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">MyApp</h3>
+                    <div style="display: flex; align-items: center;">
+                        <small id="u-name" style="color:#aaa; font-weight:500;">Student</small>
+                        <span id="online-indicator-header" class="online-badge" style="display: none;">
+                            <span class="online-dot"></span>
+                            <span id="online-count-header">0</span> active
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div style="position:relative; width: 40px; height: 40px; background: white; border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.05); flex-shrink:0;" onclick="openNotif()">
+                <i class="fas fa-bell" style="font-size:1.2rem; color: #2D3436;"></i>
+                <div id="n-badge" style="width:10px;height:10px;background:#FF6B6B;border:2px solid white;border-radius:50%;position:absolute;top:8px;right:8px;display:none"></div>
+            </div>
+        </header>
+
+        <!-- HOME -->
+        <div id="tab-home" class="screen" style="display:block;">
+            <div class="promo-scroll" id="home-promo"></div>
+            <h3 style="margin:20px 20px 15px; color:#2D3436;">Topics</h3>
+            <div class="chip-con" id="cat-chips"></div>
+            <h3 style="margin:5px 20px 15px; color:#2D3436;">Popular Courses</h3>
+            <div id="home-courses" style="padding: 0 20px;"></div>
+        </div>
+
+        <!-- SEARCH / EXPLORE -->
+        <div id="tab-courses" class="screen">
+            <div style="padding: 20px;">
+                <input class="input-box" id="search" placeholder="Search for courses..." onkeyup="renderC()" style="background:white; border:none; box-shadow: var(--card-shadow);">
+            </div>
+            <div id="all-courses" style="padding: 0 20px;"></div>
+        </div>
+
+        <!-- NOTIFICATIONS SCREEN (added) -->
+        <div id="tab-notif" class="screen" style="padding: 20px;">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
+                <button class="back-btn" onclick="nav('home')" style="width: auto; padding: 8px 15px;">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+                <h2 style="color:#2D3436; margin:0;">Notifications</h2>
+            </div>
+            <div id="list-notif"></div>
+        </div>
+
+        <!-- TEST (NEW) -->
+        <div id="tab-test" class="screen" style="padding: 20px;">
+            <h2 style="color:#2D3436; margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-clipboard-list" style="color: var(--test);"></i>
+                Test Center
+            </h2>
+            
+            <!-- Test Tabs -->
+            <div class="test-tabs">
+                <div class="test-tab active" onclick="switchTestTab('question')">
+                    <i class="fas fa-pencil-alt"></i> QUESTION
+                </div>
+                <div class="test-tab" onclick="switchTestTab('answer')">
+                    <i class="fas fa-check-circle"></i> ANSWER
+                </div>
+                <div class="test-tab" onclick="switchTestTab('leaderboard')">
+                    <i class="fas fa-trophy"></i> LEADERBOARD
+                </div>
+            </div>
+            
+            <!-- Question Tab (Take Test) -->
+            <div id="test-question-tab" class="test-tab-content active">
+                <h3 style="margin-bottom: 15px;">Select Category</h3>
+                <div id="test-categories-list"></div>
+                <div id="test-topics-list" style="display: none;">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
+                        <button class="back-btn" onclick="showTestCategories()" style="width: auto; padding: 8px 15px;">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <h3 id="current-test-category-title" style="color:#2D3436; margin: 0;">Topics</h3>
+                    </div>
+                    <div id="test-topics-container"></div>
+                </div>
+            </div>
+            
+            <!-- Answer Tab (Review) -->
+            <div id="test-answer-tab" class="test-tab-content">
+                <h3 style="margin-bottom: 15px;">Completed Tests</h3>
+                <div id="completed-tests-list"></div>
+                <div id="test-answers-review" style="display: none;">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
+                        <button class="back-btn" onclick="showCompletedTests()" style="width: auto; padding: 8px 15px;">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <h3 id="current-test-review-title" style="color:#2D3436; margin: 0;">Review</h3>
+                    </div>
+                    <div id="answers-container"></div>
+                </div>
+            </div>
+            
+            <!-- Leaderboard Tab -->
+            <div id="test-leaderboard-tab" class="test-tab-content">
+                <h3 style="margin-bottom: 15px;">Leaderboard</h3>
+                <div class="input-group" style="margin-bottom: 15px;">
+                    <select id="leaderboard-category" class="input-box" onchange="loadLeaderboardTopics()">
+                        <option value="">Select Category</option>
+                    </select>
+                </div>
+                <div class="input-group" style="margin-bottom: 20px;">
+                    <select id="leaderboard-topic" class="input-box" onchange="loadLeaderboard()">
+                        <option value="">Select Topic</option>
+                    </select>
+                </div>
+                <div id="leaderboard-container"></div>
+                <div id="user-rank-container"></div>
+            </div>
+        </div>
+
+        <!-- FREE LECTURES -->
+        <div id="tab-free" class="screen" style="padding: 20px;">
+            <h2 style="color:#2D3436; margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-graduation-cap" style="color: var(--success);"></i>
+                Free Lectures
+                <span id="online-indicator-free" class="online-badge" style="display: none;">
+                    <span class="online-dot"></span>
+                    <span id="online-count-free">0</span> active
+                </span>
+            </h2>
+            
+            <div id="free-categories-list"></div>
+            
+            <div id="free-videos-list" style="display: none;">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
+                    <button class="back-btn" onclick="showFreeCategories()" style="width: auto; padding: 8px 15px;">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                    <h3 id="current-category-title" style="color:#2D3436; margin: 0;">Free Videos</h3>
+                </div>
+                <div id="free-videos-container"></div>
+            </div>
+        </div>
+
+        <!-- CHAT MAIN SCREEN -->
+        <div id="tab-chat" class="screen" style="padding: 20px;">
+            <h2 style="color:#2D3436; margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-comments" style="color: var(--primary);"></i>
+                Chat & AI Assistant
+            </h2>
+            
+            <!-- Group Chat Card -->
+            <div class="chat-option-card" onclick="openGroupChat()">
+                <div style="display: flex; align-items: center; gap: 15px; position: relative;">
+                    <div class="chat-option-icon" style="background: linear-gradient(135deg, #00B894 0%, #00a085 100%);">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div style="flex: 1;">
+                        <div class="chat-option-title">Group Chat</div>
+                        <div class="chat-option-desc">Chat with all students, share photos & videos in real-time</div>
+                    </div>
+                    <i class="fas fa-chevron-right" style="color: #ddd; font-size: 1.2rem;"></i>
+                    <div id="group-chat-badge" class="badge-yellow" style="display: none;"></div>
+                </div>
+                <div style="font-size: 0.8rem; color: #888; margin-top: 10px; display: flex; align-items: center; gap: 5px;">
+                    <i class="fas fa-circle" style="font-size: 0.6rem; color: #00B894;"></i>
+                    <span id="group-chat-online">0 online</span>
+                </div>
+            </div>
+            
+            <!-- AI Assistant Card - Redirects to ChatGPT -->
+            <div class="chat-option-card" onclick="openAIRedirect()">
+                <div style="display: flex; align-items: center; gap: 15px; position: relative;">
+                    <div class="chat-option-icon" style="background: linear-gradient(135deg, #6C63FF 0%, #8A2BE2 100%);">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div style="flex: 1;">
+                        <div class="chat-option-title">AI Guru Assistant</div>
+                        <div class="chat-option-desc">Chat with ChatGPT - Get instant answers</div>
+                    </div>
+                    <i class="fas fa-chevron-right" style="color: #ddd; font-size: 1.2rem;"></i>
+                    <div id="ai-chat-badge" class="badge-yellow" style="display: none;"></div>
+                </div>
+                <div style="font-size: 0.8rem; color: #888; margin-top: 10px; display: flex; align-items: center; gap: 5px;">
+                    <i class="fas fa-bolt" style="font-size: 0.6rem; color: #FFD166;"></i>
+                    <span>Powered by ChatGPT</span>
+                </div>
+            </div>
+            
+            <!-- Polls Card -->
+            <div class="chat-option-card" onclick="openPolls()">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div class="chat-option-icon" style="background: linear-gradient(135deg, #FF6B6B 0%, #EE5D5D 100%);">
+                        <i class="fas fa-poll"></i>
+                    </div>
+                    <div style="flex: 1;">
+                        <div class="chat-option-title">Active Polls</div>
+                        <div class="chat-option-desc">Participate in polls created by admin</div>
+                    </div>
+                    <i class="fas fa-chevron-right" style="color: #ddd; font-size: 1.2rem;"></i>
+                </div>
+                <div style="font-size: 0.8rem; color: #888; margin-top: 10px; display: flex; align-items: center; gap: 5px;">
+                    <i class="fas fa-chart-bar" style="font-size: 0.6rem; color: #FF6B6B;"></i>
+                    <span id="active-polls-count">0 active polls</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- PROFILE (Original Profile Screen) -->
+        <div id="tab-profile" class="screen" style="padding: 20px;">
+            <div style="background: white; border-radius: 24px; padding: 25px; text-align: center; box-shadow: var(--card-shadow);">
+                <div id="profile-avatar" class="file-input-wrapper" style="width: 80px; height: 80px; background: var(--primary-grad); border-radius: 25px; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem; cursor: pointer; position: relative;">
+                    <i class="fas fa-user" id="profile-icon"></i>
+                    <img id="profile-img" src="" style="width: 100%; height: 100%; border-radius: 25px; object-fit: cover; display: none;">
+                    <input type="file" id="profile-upload" accept="image/*" hidden onchange="uploadProfileImage(event)">
+                    <div class="profile-upload-btn" onclick="document.getElementById('profile-upload').click()">
+                        <i class="fas fa-camera"></i>
+                    </div>
+                </div>
+                <h2 id="prof-name">User Name</h2>
+                <p id="prof-email" style="color:#aaa;">user@email.com</p>
+                <button class="btn-outline" style="border-radius: 12px; padding: 8px 20px; margin-top: 15px; font-size: 0.85rem;" onclick="openEditProfile()">Edit Profile</button>
+                
+                <!-- WhatsApp Support -->
+                <div class="support-whatsapp" onclick="openWhatsApp()">
+                    <i class="fab fa-whatsapp"></i>
+                    <span>Contact Support on WhatsApp</span>
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+            </div>
+            
+            <h3 style="margin: 25px 0 15px;">My Learning</h3>
+            <div id="my-list"></div>
+
+            <div style="margin-top: 30px; margin-bottom: 50px;">
+                <div class="card" style="margin-bottom: 10px;" onclick="openSupport()">
+                    <div class="card-body" style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-weight:600;"><i class="fas fa-headset" style="margin-right:10px; color: var(--primary);"></i> Support</span> <i class="fas fa-chevron-right" style="color:#ddd"></i>
+                    </div>
+                </div>
+                <div class="card" onclick="document.getElementById('modal-policy').style.display='flex'">
+                    <div class="card-body" style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-weight:600;"><i class="fas fa-shield-alt" style="margin-right:10px; color: var(--primary);"></i> Privacy</span> <i class="fas fa-chevron-right" style="color:#ddd"></i>
+                    </div>
+                </div>
+                <button class="btn" style="background:#FF6B6B; box-shadow: 0 10px 20px rgba(255, 107, 107, 0.3); margin-top:20px;" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI REDIRECT PAGE -->
+    <div id="ai-redirect-page">
+        <div class="ai-redirect-content">
+            <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #6C63FF, #8A2BE2); border-radius: 20px; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-robot" style="font-size: 3rem; color: white;"></i>
+            </div>
+            <h2 style="margin-bottom: 10px;">Opening AI Guru...</h2>
+            <p style="color: #aaa; margin-bottom: 20px;">Redirecting to ChatGPT</p>
+            <div class="ai-redirect-spinner"></div>
+            <button class="back-btn" style="margin-top: 20px; background: #333; border-color: #444;" onclick="closeAIRedirect()">
+                <i class="fas fa-arrow-left"></i> Back to App
+            </button>
+        </div>
+    </div>
+
+    <!-- FIXED WHATSAPP SUPPORT BUTTON -->
+    <a href="javascript:void(0)" onclick="openWhatsApp()" class="wa-btn" id="wa-support-btn">WhatsApp Support</a>
+
+    <!-- BOTTOM NAV - 6 Buttons: Home, Explore, Test, Free, Chat, Profile -->
+    <div class="nav-bar" id="bottom-nav">
+        <div class="nav-icon active" onclick="nav('home')">
+            <i class="fas fa-home"></i>
+            <span class="nav-text">Home</span>
+        </div>
+        <div class="nav-icon" onclick="nav('courses')">
+            <i class="fas fa-compass"></i>
+            <span class="nav-text">Explore</span>
+        </div>
+        <div class="nav-icon" onclick="nav('test')">
+            <i class="fas fa-clipboard-list" style="color: var(--test);"></i>
+            <span class="nav-text">Test</span>
+        </div>
+        <div class="nav-icon" onclick="nav('free')">
+            <i class="fas fa-graduation-cap"></i>
+            <span class="nav-text">Free</span>
+        </div>
+        <div class="nav-icon" onclick="nav('chat')" id="chat-nav-icon">
+            <i class="fas fa-comments"></i>
+            <span class="nav-text">Chat</span>
+            <div id="chat-nav-badge" class="badge-red" style="display: none;"></div>
+        </div>
+        <div class="nav-icon" onclick="nav('profile')" id="profile-nav-icon">
+            <i class="fas fa-user"></i>
+            <span class="nav-text">Profile</span>
+        </div>
+    </div>
+
+    <!-- TEST CONTAINER (Full screen test interface) -->
+    <div id="test-container" class="test-container">
+        <div class="test-header">
+            <button style="background: none; border: none; color: white; font-size: 1.2rem;" onclick="exitTest()">
+                <i class="fas fa-arrow-left"></i> Exit
+            </button>
+            <div id="test-topic-title">Test</div>
+            <div id="test-timer" class="test-timer">00:00</div>
+        </div>
+        <div class="test-progress">
+            <div id="test-progress-bar" class="test-progress-bar"></div>
+        </div>
+        <div id="test-question-area" class="test-question">
+            <!-- Questions will load here -->
+        </div>
+    </div>
+
+    <!-- WARNING MODAL (for app minimize/back) -->
+    <div id="test-warning" class="test-warning" style="display: none;">
+        <div>
+            <i class="fas fa-exclamation-triangle" style="font-size: 3rem; margin-bottom: 20px;"></i>
+            <h2>Test Blocked!</h2>
+            <p style="margin-top: 20px;">You tried to leave the test.</p>
+            <p style="font-size: 1rem; margin-top: 10px;">This test is now locked and cannot be retaken.</p>
+        </div>
+    </div>
+
+    <!-- OTHER MODALS (existing) -->
+    <div id="modal-course" class="modal">
+        <div class="modal-content">
+            <div style="text-align: center; margin-bottom: 20px;"><div style="width: 40px; height: 5px; background: #eee; border-radius: 10px; display: inline-block;"></div></div>
+            <div id="c-det-cont"></div>
+            <button class="back-btn" onclick="closeModal('modal-course')">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+        </div>
+    </div>
+
+    <div id="modal-free-video" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div style="text-align: center; margin-bottom: 20px;"><div style="width: 40px; height: 5px; background: #eee; border-radius: 10px; display: inline-block;"></div></div>
+            <div id="free-video-cont"></div>
+            <button class="back-btn" onclick="closeModal('modal-free-video')">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+        </div>
+    </div>
+
+    <div id="modal-pay" class="modal" style="z-index: 3500;">
+        <div class="modal-content" style="text-align: center;">
+            <div style="text-align: center; margin-bottom: 20px;"><div style="width: 40px; height: 5px; background: #eee; border-radius: 10px; display: inline-block;"></div></div>
+            <h2 style="color:#2D3436; margin-bottom: 5px;">Secure Payment</h2>
+            <p style="color:#888; margin-bottom: 20px;">Scan the QR code to proceed</p>
+            <div style="background: white; padding: 20px; border-radius: 20px; box-shadow: 0 5px 25px rgba(0,0,0,0.05); display: inline-block;">
+                <img id="qr-img" style="width:180px; height: 180px; object-fit: contain;">
+            </div>
+            <p id="upi-txt" style="font-weight:700; color:var(--primary); margin: 20px 0; background: rgba(108,99,255,0.1); padding: 10px; border-radius: 10px;"></p>
+            
+            <div class="card" style="border: 2px dashed #ccc; background: #FAFAFA; cursor: pointer;" onclick="document.getElementById('file-in').click()">
+                <div class="card-body">
+                    <i class="fas fa-cloud-upload-alt" style="font-size: 1.5rem; color: #888;"></i>
+                    <p style="color:#888; margin-top: 5px; font-size: 0.9rem;">Tap to upload screenshot</p>
+                </div>
+            </div>
+            <input type="file" id="file-in" hidden accept="image/*" onchange="showPre()">
+            <img id="prev-img" style="width:100%; border-radius:15px; margin-top:10px; display:none;">
+            
+            <button class="btn" style="margin-top: 15px;" onclick="sendPay()">Submit Verification</button>
+            <button class="back-btn" onclick="closeModal('modal-pay')">
+                <i class="fas fa-arrow-left"></i> Cancel
+            </button>
+        </div>
+    </div>
+
+    <div id="modal-edit" class="modal">
+        <div class="modal-content">
+            <h3>Update Profile</h3><br>
+            <input class="input-box" id="ed-name" placeholder="Enter full name">
+            <button class="btn" onclick="saveProfile()">Update</button>
+            <button class="back-btn" onclick="closeModal('modal-edit')">
+                <i class="fas fa-arrow-left"></i> Cancel
+            </button>
+        </div>
+    </div>
+
+    <div id="modal-policy" class="modal">
+        <div class="modal-content">
+            <h3>Privacy Policy</h3>
+            <p id="policy-content" style="color:#636E72; line-height:1.6; margin-top:15px; white-space: pre-wrap;">Loading...</p>
+            <button class="back-btn" onclick="closeModal('modal-policy')">
+                <i class="fas fa-arrow-left"></i> Close
+            </button>
+        </div>
+    </div>
+
+    <!-- POLLS INTERFACE -->
+    <div id="tab-polls" class="screen" style="display: none; padding: 20px;">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
+            <button class="back-btn" onclick="nav('chat')" style="width: auto; padding: 8px 15px;">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <h2 style="color: #2D3436; margin: 0;">Active Polls</h2>
+        </div>
+        
+        <div id="polls-list"></div>
+        
+        <div id="no-polls" style="text-align: center; padding: 60px 20px; color: #aaa;">
+            <i class="fas fa-poll" style="font-size: 3rem; margin-bottom: 15px; opacity: 0.5;"></i>
+            <p>No active polls available</p>
+            <p style="font-size: 0.8rem; margin-top: 10px;">Admin will create polls soon</p>
+        </div>
+    </div>
+
+    <!-- POLL RESULT MODAL -->
+    <div id="poll-result-modal" class="modal">
+        <div class="modal-content">
+            <h2 id="poll-result-title" style="color: #2D3436; text-align: center;"></h2>
+            <div id="poll-result-content" style="margin: 20px 0;"></div>
+            <button class="back-btn" onclick="closeModal('poll-result-modal')">
+                <i class="fas fa-arrow-left"></i> Close
+            </button>
+        </div>
+    </div>
+
+    <!-- GROUP CHAT INTERFACE -->
+    <div id="group-chat-container">
+        <div class="group-chat-header">
+            <button class="group-chat-back-btn" onclick="closeGroupChat()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="group-chat-avatar">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="group-chat-info">
+                <div class="group-chat-name">Group Chat</div>
+                <div class="group-chat-status" id="group-online-status">0 online</div>
+            </div>
+        </div>
+
+        <div class="group-chat-messages-container" id="group-chat-messages"></div>
+
+        <div class="group-chat-input-container">
+            <button class="group-attachment-btn" onclick="openAttachmentMenu()">
+                <i class="fas fa-plus"></i>
+            </button>
+            <textarea class="group-chat-textarea" id="group-message-input" placeholder="Type your message..." rows="1"
+                      oninput="autoResizeTextarea(this)"
+                      onkeypress="if(event.key === 'Enter' && !event.shiftKey) {event.preventDefault(); sendGroupMessage();}"></textarea>
+            <button class="group-send-btn" onclick="sendGroupMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+
+        <div id="attachment-menu" style="display: none; position: fixed; bottom: 80px; left: 15px; background: white; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.15); padding: 15px; z-index: 10001;">
+            <div style="display: flex; gap: 15px;">
+                <button onclick="selectAttachment('image')" style="display: flex; flex-direction: column; align-items: center; gap: 5px; background: none; border: none; color: #666;">
+                    <div style="width: 50px; height: 50px; background: #6C63FF; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white;">
+                        <i class="fas fa-image"></i>
+                    </div>
+                    <span style="font-size: 0.8rem;">Photo</span>
+                </button>
+                <button onclick="selectAttachment('video')" style="display: flex; flex-direction: column; align-items: center; gap: 5px; background: none; border: none; color: #666;">
+                    <div style="width: 50px; height: 50px; background: #00B894; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white;">
+                        <i class="fas fa-video"></i>
+                    </div>
+                    <span style="font-size: 0.8rem;">Video</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <input type="file" id="group-image-input" accept="image/*" hidden onchange="uploadGroupImage(event)">
+    <input type="file" id="group-video-input" accept="video/*" hidden onchange="uploadGroupVideo(event)">
+
+    <!-- CONFETTI MODAL -->
+    <div id="confetti-modal" style="display:none; position:fixed; inset:0; background:rgba(255,255,255,0.9); z-index:9000; align-items:center; justify-content:center; text-align:center;">
+        <div class="pop-card" style="box-shadow: 0 20px 60px rgba(108, 99, 255, 0.2);">
+            <div id="particles"></div>
+            <h1 style="font-size:3rem; margin-bottom:10px;">🎉</h1>
+            <h2 style="color:#2D3436; margin-bottom:10px;">Purchased!</h2>
+            <p style="color:#888;">Course unlocked successfully.</p>
+            <button class="btn" style="margin-top: 20px;" onclick="document.getElementById('confetti-modal').style.display='none'">Start Learning</button>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast-box">Alert Message</div>
+
+    <!-- Notification Sounds -->
+    <audio id="notification-sound-yellow" preload="auto" loop="false">
+        <source src="https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="notification-sound-red" preload="auto" loop="false">
+        <source src="https://www.soundjay.com/misc/sounds/bell-ringing-04.mp3" type="audio/mpeg">
+    </audio>
+
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-storage-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+          apiKey: "AIzaSyD6BbSTLVYf1SYZ0QzwS5sNEEbCUv1CTlI",
+          authDomain: "pratik-singhi-app.firebaseapp.com",
+          databaseURL: "https://pratik-singhi-app-default-rtdb.firebaseio.com",
+          projectId: "pratik-singhi-app",
+          storageBucket: "pratik-singhi-app.firebasestorage.app",
+          messagingSenderId: "18197282629",
+          appId: "1:18197282629:web:7ccac39adc916ddb4ec82c",
+          measurementId: "G-FFHMV6P3VZ"
+        };
+        
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.database();
+        const storage = firebase.storage();
+        const firestore = firebase.firestore();
+        
+        // Global Variables
+        let user = null, myCourses = {}, allCourses = [], curPay = {}, appSets = {};
+        let promoInterval = null;
+        let unreadNotifications = new Set();
+        let currentPollAnswers = {};
+        let allFreeVideos = [];
+        let freeCategories = [];
+        let currentFreeCategory = null;
+        
+        // Group Chat Variables
+        let groupMessages = [];
+        let onlineUsers = new Set();
+        let userDataCache = {};
+        
+        // Badge System Variables
+        let lastChatOpenTime = localStorage.getItem('lastChatOpenTime') || 0;
+        let adminMessagesCount = 0;
+        let otherMessagesCount = 0;
+        
+        // YouTube Player
+        let youtubePlayer = null;
+        let currentVideoSpeed = 1;
+        
+        // Support Number
+        let supportNumber = '918318423535';
+        
+        // Deleted Messages Storage
+        const DELETED_MESSAGES_KEY = 'deletedGroupMessages';
+        let deletedMessages = new Set();
+        
+        // Test System Variables
+        let testCategories = {};
+        let testTopics = {};
+        let testQuestions = {};
+        let completedTests = {};
+        let currentTest = null;
+        let testTimer = null;
+        let testWarningShown = false;
+        let testStartTime = null;
+        let testAnswers = [];
+        let currentQuestionIndex = 0;
+        let testLocked = false;
+        let blockTest = false;
+
+        // ==================== EXISTING FUNCTIONS ====================
+        function openWhatsApp() {
+            const message = encodeURIComponent(`Hello, I need help with the learning app. My email: ${user?.email || 'Not logged in'}`);
+            window.open(`https://wa.me/${supportNumber}?text=${message}`, '_blank');
+        }
+        
+        function playNotificationSound(type) {
+            try {
+                const soundId = type === 'yellow' ? 'notification-sound-yellow' : 'notification-sound-red';
+                const sound = document.getElementById(soundId);
+                if (sound) {
+                    sound.currentTime = 0;
+                    sound.play().catch(e => console.log('Sound play failed:', e));
+                }
+            } catch (e) {
+                console.log('Sound error:', e);
+            }
+        }
+        
+        function loadDeletedMessages() {
+            const saved = localStorage.getItem(DELETED_MESSAGES_KEY);
+            if (saved) {
+                deletedMessages = new Set(JSON.parse(saved));
+            }
+        }
+        
+        function saveDeletedMessages() {
+            localStorage.setItem(DELETED_MESSAGES_KEY, JSON.stringify([...deletedMessages]));
+        }
+        
+        function markMessageAsDeleted(messageId) {
+            deletedMessages.add(messageId);
+            saveDeletedMessages();
+        }
+        
+        function autoResizeTextarea(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.min(textarea.scrollHeight, 100) + 'px';
+        }
+        
+        function getYouTubeId(url) {
+            if (!url) return '';
+            const patterns = [
+                /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/,
+                /youtube\.com\/live\/([^"&?\/\s]{11})/,
+                /youtube\.com\/embed\/([^"&?\/\s]{11})/
+            ];
+            
+            for (const pattern of patterns) {
+                const match = url.match(pattern);
+                if (match) return match[1];
+            }
+            return '';
+        }
+        
+        function getYouTubeThumbnail(url) {
+            const videoId = getYouTubeId(url);
+            if (videoId) {
+                return `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
+            }
+            return '';
+        }
+        
+        function toast(m) { 
+            const t = document.getElementById('toast-box'); 
+            t.innerText = m; 
+            t.style.opacity = 1; 
+            t.style.bottom = "120px"; 
+            setTimeout(() => {
+                t.style.opacity = 0;
+                t.style.bottom = "100px";
+            }, 3000); 
+        }
+        
+        function closeModal(i) { 
+            document.getElementById(i).style.display = 'none'; 
+            if(i === 'modal-pay') {
+                document.getElementById('prev-img').style.display = 'none';
+                document.getElementById('file-in').value = '';
+            }
+            document.getElementById('attachment-menu').style.display = 'none';
+        }
+        
+        function openModal(id) { 
+            document.getElementById(id).style.display = 'flex'; 
+        }
+        
+        // ==================== AI REDIRECT ====================
+        function openAIRedirect() {
+            document.getElementById('ai-redirect-page').style.display = 'flex';
+            document.getElementById('wa-support-btn').style.display = 'block';
+            setTimeout(() => {
+                window.location.replace("https://chatgpt.com");
+            }, 100);
+        }
+        
+        function closeAIRedirect() {
+            document.getElementById('ai-redirect-page').style.display = 'none';
+            document.getElementById('wa-support-btn').style.display = 'none';
+            nav('home');
+        }
+        
+        // ==================== PRESENCE SYSTEM ====================
+        function setupPresence() {
+            if (!user) return;
+            
+            const userStatusRef = db.ref('Presence/' + user.uid);
+            
+            userStatusRef.onDisconnect().set({
+                online: false,
+                lastSeen: Date.now(),
+                email: user.email,
+                name: document.getElementById('prof-name')?.innerText || 'Student'
+            }).then(() => {
+                userStatusRef.set({
+                    online: true,
+                    lastSeen: Date.now(),
+                    email: user.email,
+                    name: document.getElementById('prof-name')?.innerText || 'Student',
+                    uid: user.uid,
+                    profileImage: document.getElementById('profile-img')?.src || ''
+                });
+            });
+            
+            setInterval(() => {
+                if (user) {
+                    userStatusRef.update({
+                        online: true,
+                        lastSeen: Date.now(),
+                        name: document.getElementById('prof-name')?.innerText || 'Student'
+                    });
+                }
+            }, 30000);
+            
+            db.ref('Presence').on('value', (snapshot) => {
+                let onlineCount = 0;
+                snapshot.forEach(child => {
+                    const status = child.val();
+                    if (status && status.online === true) {
+                        onlineCount++;
+                    }
+                });
+                
+                document.getElementById('online-count-header').innerText = onlineCount;
+                document.getElementById('online-count-free').innerText = onlineCount;
+                document.getElementById('group-chat-online').innerText = onlineCount + ' online';
+                document.getElementById('group-online-status').innerText = onlineCount + ' online';
+                
+                document.getElementById('online-indicator-header').style.display = onlineCount > 0 ? 'inline-flex' : 'none';
+                document.getElementById('online-indicator-free').style.display = onlineCount > 0 ? 'inline-flex' : 'none';
+            });
+        }
+        
+        // ==================== WHATSAPP SUPPORT ====================
+        function loadSupportNumber() {
+            db.ref('adminSettings/supportNumber').on('value', (snapshot) => {
+                if (snapshot.exists()) {
+                    supportNumber = snapshot.val();
+                }
+            });
+        }
+        
+        // ==================== INITIALIZATION ====================
+        db.ref('appSettings').on('value', s => {
+            appSets = s.val() || {};
+            const name = appSets.appName || 'Learning App';
+            document.getElementById('auth-title').innerText = name;
+            
+            if(appSets.appLogo) {
+                const img = document.getElementById('auth-logo');
+                img.src = appSets.appLogo; img.style.display = 'block';
+                const himg = document.getElementById('header-logo');
+                himg.src = appSets.appLogo; himg.style.display = 'block';
+            }
+            document.getElementById('app-title-head').innerText = name;
+            document.getElementById('policy-content').innerText = appSets.policyText || "No policy defined yet.";
+        });
+
+        let isReg = false;
+        function toggleMode() { 
+            isReg = !isReg; 
+            document.getElementById('a-name').style.display = isReg ? 'block' : 'none'; 
+            document.getElementById('btn-auth').innerText = isReg ? 'Create Account' : 'Sign In'; 
+            document.getElementById('txt-mode').innerText = isReg ? 'Already have account? Sign In' : 'Create new account'; 
+        }
+        
+        auth.onAuthStateChanged(u => {
+            if(u) {
+                user = u;
+                document.getElementById('auth-screen').style.display = 'none';
+                document.getElementById('main-app').style.display = 'block';
+                document.getElementById('bottom-nav').style.display = 'flex';
+                document.getElementById('prof-email').innerText = u.email;
+                
+                // Load deleted messages from localStorage
+                loadDeletedMessages();
+                
+                db.ref('users/' + u.uid).once('value', s => {
+                    if(s.exists()) {
+                        const userData = s.val();
+                        const n = userData.name || "Student";
+                        document.getElementById('u-name').innerText = n.split(' ')[0];
+                        document.getElementById('prof-name').innerText = n;
+                        
+                        if(userData.profileImage) {
+                            document.getElementById('profile-img').src = userData.profileImage;
+                            document.getElementById('profile-img').style.display = 'block';
+                            document.getElementById('profile-icon').style.display = 'none';
+                        }
+                    } else {
+                        document.getElementById('prof-name').innerText = "Student";
+                    }
+                    
+                    setupPresence();
+                });
+                
+                loadData();
+                loadNotifications();
+                loadPolls();
+                loadBadgeState();
+                loadSupportNumber();
+                loadTestData(); // Load test system data
+                loadCompletedTests();
+                
+                joinGroupChat();
+                loadOnlineUsersCount();
+                loadActivePollsCount();
+            } else {
+                document.getElementById('auth-screen').style.display = 'flex';
+                document.getElementById('main-app').style.display = 'none';
+                document.getElementById('bottom-nav').style.display = 'none';
+                
+                if (user) {
+                    db.ref('Presence/' + user.uid).set({
+                        online: false,
+                        lastSeen: Date.now()
+                    });
+                }
+            }
+        });
+
+        function submitAuth() {
+            const e = document.getElementById('a-email').value, p = document.getElementById('a-pass').value;
+            if(!e || !p) return toast('Please fill all fields');
+            
+            if(isReg) {
+                const n = document.getElementById('a-name').value;
+                if(!n) return toast('Please enter your name');
+                auth.createUserWithEmailAndPassword(e, p).then(c => {
+                    db.ref('users/' + c.user.uid).update({name: n, email: e});
+                    toast('Account created successfully');
+                }).catch(err => toast(err.message));
+            } else {
+                auth.signInWithEmailAndPassword(e, p).then(() => {
+                    toast('Welcome back!');
+                }).catch(err => toast(err.message));
+            }
+        }
+        
+        function logout() { 
+            if(user) {
+                db.ref('Presence/' + user.uid).set({
+                    online: false,
+                    lastSeen: Date.now()
+                });
+                db.ref('groupChat/online/' + user.uid).remove();
+            }
+            auth.signOut(); 
+        }
+
+        function loadData() {
+            db.ref('courses').on('value', s => { 
+                allCourses = [];
+                s.forEach(c => {
+                    const courseData = {id: c.key, ...c.val()};
+                    if(parseFloat(courseData.price) === 0) {
+                        courseData.isFree = true;
+                    }
+                    allCourses.push(courseData);
+                }); 
+                renderC(); 
+            });
+            
+            db.ref('users/' + user.uid + '/courses').on('value', s => {
+                const nC = s.numChildren(), oC = localStorage.getItem('cc') || 0;
+                myCourses = s.val() || {};
+                if(nC > oC && oC != 0) showConfetti();
+                localStorage.setItem('cc', nC);
+                renderC();
+            });
+            
+            db.ref('categories').on('value', s => { 
+                const d = document.getElementById('cat-chips'); 
+                d.innerHTML = '<div class="chip active" onclick="filt(this,\'ALL\')">All Topics</div>'; 
+                s.forEach(c => d.innerHTML += `<div class="chip" onclick="filt(this,'${c.val().name}')">${c.val().name}</div>`); 
+            });
+            
+            db.ref('promotions').limitToLast(10).on('value', s => { 
+                const d = document.getElementById('home-promo'); 
+                d.innerHTML = ''; 
+                let count = 0;
+                s.forEach(p => { 
+                    count++;
+                    const v = p.val(); 
+                    d.innerHTML += `
+                        <div class="promo-card" style="background-image:url('${v.img}')" ${v.link ? `onclick="window.open('${v.link}','_blank')"` : ''}>
+                            <div class="promo-count">${count}/${s.numChildren()}</div>
+                        </div>
+                    `; 
+                }); 
+                if(d.children.length > 0) {
+                    if(promoInterval) clearInterval(promoInterval);
+                    startSlide();
+                }
+            });
+            
+            db.ref('liveSession').on('value', s => {
+                const v = s.val();
+                const liveCon = document.getElementById('live-con');
+                if(!liveCon) return;
+                
+                if(v && v.status === 'ON') {
+                    const youtubeId = v.youtubeId || getYouTubeId(v.link || v.originalLink);
+                    const youtubeUrl = youtubeId ? `https://www.youtube.com/watch?v=${youtubeId}` : (v.link || v.originalLink);
+                    const thumbnail = youtubeId ? `https://img.youtube.com/vi/${youtubeId}/maxresdefault.jpg` : 'https://via.placeholder.com/300x150/FF6B6B/FFFFFF?text=LIVE';
+                    
+                    liveCon.innerHTML = `
+                        <div class="card" style="border:2px solid #FF6B6B; animation: pulse 2s infinite; cursor: pointer;" onclick="window.open('${youtubeUrl}', '_blank')">
+                            <div style="position: relative;">
+                                <img src="${thumbnail}" style="width:100%; height:180px; object-fit:cover; border-radius:15px 15px 0 0;" 
+                                     onerror="this.src='https://via.placeholder.com/300x150/FF6B6B/FFFFFF?text=LIVE'">
+                                <div class="live-badge">
+                                    <i class="fas fa-circle" style="font-size:0.6rem; animation: blink 1s infinite;"></i> LIVE NOW
+                                </div>
+                                <div style="position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.7); color: white; padding: 4px 8px; border-radius: 8px; font-size: 0.7rem;">
+                                    <i class="fab fa-youtube"></i> Tap to Watch
+                                </div>
+                            </div>
+                            <div class="card-body" style="text-align:center;">
+                                <h2 style="font-size:1.3rem; margin:10px 0;">${v.description || 'Live Session'}</h2>
+                                <p style="color:#888; margin-bottom:10px;">${v.price ? '$' + v.price : 'FREE'}</p>
+                                <button class="btn" style="background:#FF6B6B; margin-top:10px;" 
+                                        onclick="window.open('${youtubeUrl}','_blank')">
+                                    <i class="fab fa-youtube"></i> Watch Live on YouTube
+                                </button>
+                            </div>
+                        </div>`;
+                } else {
+                    liveCon.innerHTML = '<div class="card"><div class="card-body" style="text-align:center;color:#aaa;"><i class="fas fa-video-slash" style="font-size:2rem;margin-bottom:10px;"></i><p>No active live session</p></div></div>';
+                }
+            });
+            
+            loadFreeLectures();
+        }
+
+        // ==================== FREE LECTURES ====================
+        function loadFreeLectures() {
+            db.ref('freeVideos').on('value', s => {
+                allFreeVideos = [];
+                s.forEach(c => {
+                    const video = {id: c.key, ...c.val()};
+                    allFreeVideos.push(video);
+                });
+                
+                const categoryMap = {};
+                allFreeVideos.forEach(video => {
+                    if(video.category && !categoryMap[video.category]) {
+                        categoryMap[video.category] = {
+                            name: video.category,
+                            count: 0
+                        };
+                    }
+                    if(video.category && categoryMap[video.category]) {
+                        categoryMap[video.category].count++;
+                    }
+                });
+                
+                freeCategories = Object.values(categoryMap);
+                renderFreeCategories();
+            });
+        }
+
+        function renderFreeCategories() {
+            const container = document.getElementById('free-categories-list');
+            container.innerHTML = '';
+            
+            if(freeCategories.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #aaa;">
+                        <i class="fas fa-graduation-cap" style="font-size: 3rem; margin-bottom: 15px; opacity: 0.5;"></i>
+                        <p>No free lectures available yet</p>
+                        <p style="font-size: 0.8rem; margin-top: 10px;">Admin will add free lectures soon</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            freeCategories.forEach(category => {
+                container.innerHTML += `
+                    <div class="free-category-card" onclick="showFreeVideos('${category.name}')">
+                        <div class="free-category-icon">
+                            <i class="fas fa-play-circle"></i>
+                        </div>
+                        <div class="free-category-title">${category.name}</div>
+                        <div class="free-category-desc">Free educational videos and lectures</div>
+                        <div class="free-video-count">
+                            <i class="fas fa-video"></i> ${category.count} videos available
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function showFreeVideos(category) {
+            currentFreeCategory = category;
+            document.getElementById('free-categories-list').style.display = 'none';
+            document.getElementById('free-videos-list').style.display = 'block';
+            document.getElementById('current-category-title').innerText = category + ' - Free Lectures';
+            
+            const videos = allFreeVideos.filter(v => v.category === category);
+            const container = document.getElementById('free-videos-container');
+            container.innerHTML = '';
+            
+            if(videos.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #aaa;">
+                        <i class="fas fa-video-slash" style="font-size: 3rem; margin-bottom: 15px; opacity: 0.5;"></i>
+                        <p>No videos in this category</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            videos.forEach(video => {
+                const thumbSrc = getYouTubeThumbnail(video.videoUrl) || video.thumbnail || 'https://via.placeholder.com/300x150/6C63FF/FFFFFF?text=Video';
+                container.innerHTML += `
+                    <div class="free-video-item" onclick="openFreeVideo('${video.id}')">
+                        <img src="${thumbSrc}" class="free-video-thumb" onerror="this.src='https://via.placeholder.com/300x150/6C63FF/FFFFFF?text=Video'">
+                        <div class="free-video-category">${video.category}</div>
+                        <div class="free-video-title">${video.title}</div>
+                        <div class="free-video-desc">${video.description || 'Watch this free lecture to learn more'}</div>
+                    </div>
+                `;
+            });
+        }
+
+        function showFreeCategories() {
+            document.getElementById('free-categories-list').style.display = 'block';
+            document.getElementById('free-videos-list').style.display = 'none';
+            currentFreeCategory = null;
+        }
+
+        function openFreeVideo(videoId) {
+            const video = allFreeVideos.find(v => v.id === videoId);
+            if(!video) return;
+            
+            const youtubeId = getYouTubeId(video.videoUrl);
+            const youtubeUrl = youtubeId ? `https://www.youtube.com/watch?v=${youtubeId}` : video.videoUrl;
+            const thumbnail = getYouTubeThumbnail(video.videoUrl) || video.thumbnail || 'https://via.placeholder.com/300x150/6C63FF/FFFFFF?text=Video';
+            
+            const container = document.getElementById('free-video-cont');
+            
+            container.innerHTML = `
+                <div style="text-align: center; padding: 20px;">
+                    <div style="background: white; padding: 20px; border-radius: 20px; box-shadow: 0 5px 25px rgba(0,0,0,0.1);">
+                        <i class="fab fa-youtube" style="font-size: 3rem; color: #FF0000; margin-bottom: 15px;"></i>
+                        <h2 style="color:#2D3436;">${video.title}</h2>
+                        <p style="color:#636E72; margin: 10px 0;">This video will open in YouTube</p>
+                        
+                        <img src="${thumbnail}" 
+                             style="width: 100%; max-height: 200px; border-radius: 15px; margin: 15px 0; object-fit: cover;"
+                             onerror="this.src='https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg'">
+                        
+                        <p style="color:#636E72; line-height:1.6; margin-top:10px;">${video.description || 'No description available'}</p>
+                        <div style="display:flex; justify-content:space-between; margin-top:15px; color:#888; font-size:0.9rem;">
+                            <span><i class="fas fa-tag"></i> ${video.category}</span>
+                            <span><i class="fas fa-clock"></i> ${video.duration || 'N/A'}</span>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px; margin-top: 20px;">
+                            <button class="btn" style="background: #FF0000;" 
+                                    onclick="window.open('${youtubeUrl}', '_blank')">
+                                <i class="fab fa-youtube"></i> Open in YouTube
+                            </button>
+                            <button class="btn-outline" onclick="closeModal('modal-free-video')">
+                                <i class="fas fa-times"></i> Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('modal-free-video').style.display = 'flex';
+        }
+
+        // ==================== NOTIFICATIONS (FIXED) ====================
+        function loadNotifications() {
+            db.ref('notifications').limitToLast(20).on('value', s => { 
+                const d = document.getElementById('list-notif'); 
+                const a = []; 
+                const now = Date.now();
+                const twentyFourHoursAgo = now - (24 * 60 * 60 * 1000);
+                
+                s.forEach(x => {
+                    const n = { id: x.key, ...x.val() };
+                    if (n.timestamp > twentyFourHoursAgo || n.important) {
+                        a.unshift(n);
+                    }
+                });
+                
+                if (d) {
+                    if (a.length === 0) {
+                        d.innerHTML = `
+                            <div class="no-notifications">
+                                <i class="fas fa-bell-slash"></i>
+                                <p>No notifications yet</p>
+                                <p style="font-size: 0.8rem; margin-top: 10px;">You're all caught up!</p>
+                            </div>`;
+                    } else {
+                        d.innerHTML = '';
+                    }
+                }
+                
+                let unreadCount = 0;
+                let adminMessageDetected = false;
+                let otherMessageDetected = false;
+                const readNotifications = JSON.parse(localStorage.getItem('readNotifications') || '{}');
+                
+                a.forEach(n => { 
+                    if (n.targetType === 'ALL' || (n.targetType === 'SINGLE' && n.targetEmail === user.email)) { 
+                        const isRead = readNotifications[n.id] || false;
+                        const isNew = !isRead && (now - n.timestamp < 24 * 60 * 60 * 1000);
+                        
+                        if (isNew) {
+                            unreadCount++;
+                            unreadNotifications.add(n.id);
+                            
+                            if (n.sentBy && n.sentBy.includes('admin')) {
+                                adminMessageDetected = true;
+                                adminMessagesCount++;
+                                playNotificationSound('yellow');
+                            } else {
+                                otherMessageDetected = true;
+                                otherMessagesCount++;
+                                playNotificationSound('red');
+                            }
+                        }
+                        
+                        if (d) {
+                            const timeAgo = getTimeAgo(n.timestamp);
+                            d.innerHTML += `
+                                <div class="notif-item ${isNew ? 'new-notif' : ''}" onclick="markAsRead('${n.id}')">
+                                    <div class="notif-icon">
+                                        <i class="fas ${n.icon || 'fa-bell'}"></i>
+                                    </div>
+                                    <div class="notif-content">
+                                        <div class="notif-message">${n.message}</div>
+                                        <div class="notif-time">
+                                            <i class="far fa-clock"></i> ${timeAgo}
+                                            ${isNew ? '<span style="color: var(--primary); margin-left: 10px; font-weight: 600;">NEW</span>' : ''}
+                                        </div>
+                                        ${n.link ? `
+                                        <div class="notif-link" onclick="window.open('${n.link}','_blank'); event.stopPropagation();">
+                                            Tap to View <i class="fas fa-arrow-right" style="font-size:0.7rem;"></i>
+                                        </div>` : ''}
+                                    </div>
+                                </div>`; 
+                        }
+                    } 
+                }); 
+                
+                if (unreadCount > 0) {
+                    document.getElementById('n-badge').style.display = 'block';
+                    if (unreadCount > 9) {
+                        document.getElementById('n-badge').innerHTML = '9+';
+                        document.getElementById('n-badge').style.width = '20px';
+                        document.getElementById('n-badge').style.height = '20px';
+                        document.getElementById('n-badge').style.display = 'flex';
+                        document.getElementById('n-badge').style.alignItems = 'center';
+                        document.getElementById('n-badge').style.justifyContent = 'center';
+                        document.getElementById('n-badge').style.fontSize = '8px';
+                        document.getElementById('n-badge').style.color = 'white';
+                    }
+                } else {
+                    document.getElementById('n-badge').style.display = 'none';
+                }
+                
+                updateChatBadges(adminMessageDetected, otherMessageDetected);
+            });
+        }
+
+        function getTimeAgo(timestamp) {
+            const now = Date.now();
+            const diff = now - timestamp;
+            
+            if (diff < 60000) return 'Just now';
+            if (diff < 3600000) return Math.floor(diff / 60000) + ' minutes ago';
+            if (diff < 86400000) return Math.floor(diff / 3600000) + ' hours ago';
+            if (diff < 604800000) return Math.floor(diff / 86400000) + ' days ago';
+            return new Date(timestamp).toLocaleDateString();
+        }
+
+        function markAsRead(notifId) {
+            const readNotifications = JSON.parse(localStorage.getItem('readNotifications') || '{}');
+            readNotifications[notifId] = true;
+            localStorage.setItem('readNotifications', JSON.stringify(readNotifications));
+            
+            unreadNotifications.delete(notifId);
+            
+            const item = document.querySelector(`.notif-item[onclick="markAsRead('${notifId}')"]`);
+            if (item) {
+                item.classList.remove('new-notif');
+                const timeElement = item.querySelector('.notif-time');
+                if (timeElement) {
+                    const newSpan = timeElement.querySelector('span');
+                    if (newSpan) newSpan.remove();
+                }
+            }
+            
+            if (unreadNotifications.size === 0) {
+                document.getElementById('n-badge').style.display = 'none';
+            } else if (unreadNotifications.size > 9) {
+                document.getElementById('n-badge').innerHTML = '9+';
+            } else {
+                document.getElementById('n-badge').innerHTML = unreadNotifications.size;
+            }
+        }
+
+        // ==================== BADGE SYSTEM ====================
+        function loadBadgeState() {
+            const badgeState = JSON.parse(localStorage.getItem('badgeState') || '{}');
+            adminMessagesCount = badgeState.adminMessages || 0;
+            otherMessagesCount = badgeState.otherMessages || 0;
+            lastChatOpenTime = badgeState.lastChatOpen || localStorage.getItem('lastChatOpenTime') || 0;
+            
+            updateChatBadges(adminMessagesCount > 0, otherMessagesCount > 0);
+        }
+        
+        function saveBadgeState() {
+            const badgeState = {
+                adminMessages: adminMessagesCount,
+                otherMessages: otherMessagesCount,
+                lastChatOpen: lastChatOpenTime
+            };
+            localStorage.setItem('badgeState', JSON.stringify(badgeState));
+        }
+        
+        function updateChatBadges(hasAdminMessage, hasOtherMessage) {
+            const chatNavBadge = document.getElementById('chat-nav-badge');
+            const groupChatBadge = document.getElementById('group-chat-badge');
+            
+            if (hasAdminMessage) {
+                chatNavBadge.className = 'badge-yellow';
+                chatNavBadge.style.display = 'block';
+                groupChatBadge.style.display = 'block';
+                adminMessagesCount++;
+            } else if (hasOtherMessage) {
+                chatNavBadge.className = 'badge-red';
+                chatNavBadge.style.display = 'block';
+                groupChatBadge.style.display = 'block';
+                otherMessagesCount++;
+            }
+            
+            if (hasAdminMessage && hasOtherMessage) {
+                chatNavBadge.className = 'badge-yellow';
+            }
+            
+            saveBadgeState();
+        }
+        
+        function clearChatBadges() {
+            document.getElementById('chat-nav-badge').style.display = 'none';
+            document.getElementById('group-chat-badge').style.display = 'none';
+            
+            adminMessagesCount = 0;
+            otherMessagesCount = 0;
+            lastChatOpenTime = Date.now();
+            localStorage.setItem('lastChatOpenTime', Date.now().toString());
+            saveBadgeState();
+        }
+
+        // ==================== NAVIGATION ====================
+        function nav(s) { 
+            document.querySelectorAll('.screen').forEach(x => x.style.display = 'none'); 
+            document.getElementById('tab-' + s).style.display = 'block'; 
+            document.querySelectorAll('.nav-icon').forEach(x => x.classList.remove('active')); 
+            
+            const navItems = document.querySelectorAll('.nav-icon');
+            navItems.forEach(item => {
+                if (item.onclick && item.onclick.toString().includes(`nav('${s}')`)) {
+                    item.classList.add('active');
+                }
+            });
+            
+            if (s === 'chat') {
+                clearChatBadges();
+            }
+            
+            if (s === 'test') {
+                switchTestTab('question');
+                loadTestCategories();
+            }
+            
+            window.scrollTo(0, 0); 
+        }
+        
+        function openNotif() { 
+            nav('notif'); 
+            unreadNotifications.forEach(id => markAsRead(id));
+            document.getElementById('n-badge').style.display = 'none'; 
+        }
+        
+        function openSupport() { 
+            if(appSets.supportLink) {
+                window.open(appSets.supportLink, '_blank'); 
+            } else {
+                toast('Support link not available');
+            }
+        }
+        
+        // ==================== PROFILE FUNCTIONS ====================
+        function openEditProfile() { 
+            document.getElementById('ed-name').value = document.getElementById('prof-name').innerText;
+            document.getElementById('modal-edit').style.display = 'flex'; 
+        }
+        
+        function saveProfile() {
+            const n = document.getElementById('ed-name').value;
+            if(n) db.ref('users/' + user.uid).update({name: n}).then(() => { 
+                toast('Profile Updated'); 
+                document.getElementById('prof-name').innerText = n;
+                document.getElementById('u-name').innerText = n.split(' ')[0];
+                closeModal('modal-edit'); 
+            });
+        }
+
+        function uploadProfileImage(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            if (file.size > 5 * 1024 * 1024) {
+                toast('Image too large (max 5MB)');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const storageRef = storage.ref('profileImages/' + user.uid + '_' + Date.now() + '.jpg');
+                const uploadTask = storageRef.putString(e.target.result.split(',')[1], 'base64', {
+                    contentType: 'image/jpeg'
+                });
+                
+                uploadTask.then(snapshot => {
+                    snapshot.ref.getDownloadURL().then(downloadURL => {
+                        db.ref('users/' + user.uid).update({profileImage: downloadURL}).then(() => {
+                            document.getElementById('profile-img').src = downloadURL;
+                            document.getElementById('profile-img').style.display = 'block';
+                            document.getElementById('profile-icon').style.display = 'none';
+                            toast('Profile image updated');
+                        });
+                    });
+                }).catch(err => {
+                    toast('Error uploading image: ' + err.message);
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        let cf = 'ALL';
+        function filt(e, c) { 
+            cf = c; 
+            document.querySelectorAll('.chip').forEach(x => x.classList.remove('active')); 
+            e.classList.add('active'); 
+            renderC(); 
+        }
+        
+        function renderC() {
+            const l = document.getElementById('home-courses'), s = document.getElementById('all-courses'), m = document.getElementById('my-list'), q = document.getElementById('search').value.toLowerCase();
+            l.innerHTML = ''; s.innerHTML = ''; m.innerHTML = '';
+            
+            if(allCourses.length === 0) {
+                l.innerHTML = '<div style="text-align:center; padding:40px; color:#aaa;"><i class="fas fa-book" style="font-size:2rem;margin-bottom:10px;"></i><p>No courses available</p></div>';
+                s.innerHTML = '<div style="text-align:center; padding:40px; color:#aaa;"><i class="fas fa-search" style="font-size:2rem;margin-bottom:10px;"></i><p>No courses found</p></div>';
+                return;
+            }
+            
+            allCourses.forEach(c => {
+                const o = myCourses[c.id];
+                const catText = c.categoryName || 'General';
+                const imgSrc = getYouTubeThumbnail(c.videoUrl) || 
+                               (c.bannerUrl && c.bannerUrl.length > 5 ? c.bannerUrl : 
+                               'https://via.placeholder.com/300x180/6C63FF/FFFFFF?text=Course');
+                const isFree = parseFloat(c.price) === 0 || c.isFree;
+                
+                const cd = `
+                <div class="card" onclick="${isFree || o ? `openC('${c.id}')` : `pay('${c.id}','${c.price}','${c.title}')`}">
+                    <img src="${imgSrc}" class="course-img" onerror="this.src='https://via.placeholder.com/300x180/6C63FF/FFFFFF?text=Course'">
+                    <div class="card-body">
+                        <span style="font-size:0.75rem; color:var(--primary); font-weight:700; text-transform:uppercase;">${catText}</span>
+                        <h3 style="font-size:1.1rem; margin:5px 0 10px; color:#2D3436;">${c.title}</h3>
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="color:#B2BEC3; font-size:0.85rem;"><i class="fas fa-video"></i> ${isFree ? 'Free' : 'Course'}</span>
+                            <span style="font-weight:700; color:${o ? '#00B894' : isFree ? '#00B894' : '#2D3436'}; background:${o ? 'rgba(0,184,148,0.1)' : isFree ? 'rgba(0,184,148,0.1)' : '#F5F6FA'}; padding:4px 10px; border-radius:8px; font-size:0.85rem;">
+                                ${o ? 'Owned' : isFree ? 'FREE' : '$' + c.price}
+                            </span>
+                        </div>
+                    </div>
+                </div>`;
+                if((cf === 'ALL' || catText === cf)) l.innerHTML += cd;
+                if(c.title.toLowerCase().includes(q)) s.innerHTML += cd;
+                if(o) m.innerHTML += cd;
+            });
+            
+            if(m.innerHTML === '') m.innerHTML = `<div style="text-align:center; padding:30px; color:#aaa;"><i class="fas fa-box-open" style="font-size:2rem; margin-bottom:10px;"></i><p>No courses owned yet</p></div>`;
+            if(l.innerHTML === '') l.innerHTML = `<div style="text-align:center; padding:30px; color:#aaa;"><i class="fas fa-filter" style="font-size:2rem; margin-bottom:10px;"></i><p>No courses in this category</p></div>`;
+        }
+
+        function openC(id) {
+            const c = allCourses.find(x => x.id === id);
+            const youtubeId = getYouTubeId(c.videoUrl);
+            const youtubeUrl = youtubeId ? `https://www.youtube.com/watch?v=${youtubeId}` : c.videoUrl;
+            const thumbnail = getYouTubeThumbnail(c.videoUrl) || 
+                             (c.bannerUrl && c.bannerUrl.length > 5 ? c.bannerUrl : 
+                             'https://via.placeholder.com/300x180/6C63FF/FFFFFF?text=Course');
+            
+            const d = document.getElementById('c-det-cont');
+            
+            d.innerHTML = `
+            <div style="text-align: center; padding: 20px;">
+                <div style="background: white; padding: 20px; border-radius: 20px; box-shadow: 0 5px 25px rgba(0,0,0,0.1);">
+                    <i class="fab fa-youtube" style="font-size: 3rem; color: #FF0000; margin-bottom: 15px;"></i>
+                    <h2 style="color:#2D3436;">${c.title}</h2>
+                    <p style="color:#636E72; margin: 10px 0;">This video will open in YouTube</p>
+                    
+                    <img src="${thumbnail}" 
+                         style="width: 100%; max-height: 200px; border-radius: 15px; margin: 15px 0; object-fit: cover;"
+                         onerror="this.src='https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg'">
+                    
+                    <p style="color:#636E72; line-height:1.6; margin-top:10px;">${c.description}</p>
+                    <div style="display:flex; justify-content:space-between; margin-top:15px; color:#888; font-size:0.9rem;">
+                        <span><i class="fas fa-tag"></i> ${c.categoryName || 'General'}</span>
+                        <span><i class="fas fa-dollar-sign"></i> ${parseFloat(c.price) === 0 ? 'FREE' : c.price}</span>
+                    </div>
+                    
+                    ${c.notesUrl ? `
+                    <div style="margin-top: 15px;">
+                        <button class="btn-outline" style="width:100%; border-radius:12px;" onclick="window.open('${c.notesUrl}','_blank')">
+                            <i class="fas fa-file-pdf"></i> Download Resources
+                        </button>
+                    </div>` : ''}
+                    
+                    <div style="display: flex; gap: 10px; margin-top: 20px;">
+                        <button class="btn" style="background: #FF0000;" 
+                                onclick="window.open('${youtubeUrl}', '_blank')">
+                            <i class="fab fa-youtube"></i> Open in YouTube
+                        </button>
+                        <button class="btn-outline" onclick="closeModal('modal-course')">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+            `;
+            document.getElementById('modal-course').style.display = 'flex';
+        }
+
+        function pay(id, p, t) { 
+            db.ref('adminSettings').once('value', s => { 
+                curPay = {id, p, t}; 
+                const v = s.val() || {}; 
+                document.getElementById('qr-img').src = v.qr || 'https://via.placeholder.com/180x180/EEE/AAA?text=QR+Code'; 
+                document.getElementById('upi-txt').innerText = v.upi || 'No UPI ID set'; 
+                document.getElementById('modal-pay').style.display = 'flex'; 
+            }); 
+        }
+        
+        function showPre() { 
+            const f = document.getElementById('file-in').files[0]; 
+            if(!f) return;
+            const r = new FileReader(); 
+            r.onload = e => {
+                document.getElementById('prev-img').src = e.target.result;
+                document.getElementById('prev-img').style.display = 'block';
+            }; 
+            r.readAsDataURL(f); 
+        }
+        
+        function sendPay() { 
+            const s = document.getElementById('prev-img').src; 
+            if(!s || s.includes('placeholder')) {
+                return toast('Upload proof first'); 
+            }
+            db.ref('payments').push({
+                userId: user.uid,
+                userEmail: user.email,
+                courseId: curPay.id,
+                courseTitle: curPay.t,
+                amount: curPay.p,
+                screenshot: s,
+                status: 'PENDING',
+                timestamp: Date.now()
+            }).then(() => {
+                closeModal('modal-pay');
+                toast('Payment sent for review');
+                document.getElementById('prev-img').style.display = 'none';
+                document.getElementById('file-in').value = '';
+            }).catch(err => toast('Error: ' + err.message));
+        }
+
+        function startSlide() {
+            const d = document.getElementById('home-promo');
+            if(!d || d.children.length === 0) return;
+            
+            if(promoInterval) clearInterval(promoInterval);
+            
+            promoInterval = setInterval(() => {
+                if(d.scrollLeft + d.clientWidth >= d.scrollWidth - 10) {
+                    d.scrollLeft = 0;
+                } else {
+                    d.scrollLeft += 300;
+                }
+            }, 3000);
+        }
+        
+        function showConfetti() { 
+            const m = document.getElementById('confetti-modal'), p = document.getElementById('particles'), cols = ['#6C63FF','#8A2BE2','#FF6B6B','#FFD166']; 
+            p.innerHTML = ''; 
+            for(let i = 0; i < 40; i++) {
+                const e = document.createElement('div');
+                e.className = 'particle';
+                e.style.left = Math.random() * 100 + 'vw';
+                e.style.animationDuration = (Math.random() * 2 + 1) + 's';
+                e.style.backgroundColor = cols[Math.floor(Math.random() * cols.length)];
+                p.appendChild(e);
+            } 
+            m.style.display = 'flex';
+            setTimeout(() => {
+                m.style.display = 'none';
+                p.innerHTML = '';
+            }, 3000);
+        }
+
+        window.addEventListener('beforeunload', () => {
+            if(promoInterval) clearInterval(promoInterval);
+            if (user) {
+                db.ref('Presence/' + user.uid).set({
+                    online: false,
+                    lastSeen: Date.now()
+                });
+                db.ref('groupChat/online/' + user.uid).remove();
+            }
+        });
+
+        // ==================== GROUP CHAT FUNCTIONS ====================
+        function openGroupChat() {
+            document.getElementById('group-chat-container').style.display = 'flex';
+            loadGroupMessages();
+            setTimeout(() => {
+                document.getElementById('group-message-input').focus();
+            }, 100);
+        }
+        
+        function closeGroupChat() {
+            document.getElementById('group-chat-container').style.display = 'none';
+            document.getElementById('attachment-menu').style.display = 'none';
+        }
+        
+        function openAttachmentMenu() {
+            const menu = document.getElementById('attachment-menu');
+            menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+        }
+        
+        function selectAttachment(type) {
+            document.getElementById('attachment-menu').style.display = 'none';
+            
+            if (type === 'image') {
+                document.getElementById('group-image-input').click();
+            } else if (type === 'video') {
+                document.getElementById('group-video-input').click();
+            }
+        }
+        
+        function joinGroupChat() {
+            if (user) {
+                const userName = document.getElementById('prof-name').innerText;
+                db.ref('groupChat/online/' + user.uid).set({
+                    name: userName,
+                    email: user.email,
+                    lastSeen: Date.now()
+                });
+                
+                setInterval(() => {
+                    db.ref('groupChat/online/' + user.uid).update({
+                        lastSeen: Date.now()
+                    });
+                }, 30000);
+            }
+            
+            loadOnlineUsersCount();
+            
+            db.ref('groupChat/messages').orderByChild('timestamp').limitToLast(100).on('value', snapshot => {
+                groupMessages = [];
+                snapshot.forEach(child => {
+                    const msg = child.val();
+                    if (!deletedMessages.has(child.key)) {
+                        groupMessages.push({ 
+                            id: child.key, 
+                            ...msg
+                        });
+                    }
+                });
+                loadGroupMessages();
+            });
+        }
+        
+        function loadOnlineUsersCount() {
+            db.ref('groupChat/online').on('value', snapshot => {
+                const count = snapshot.numChildren() || 0;
+                document.getElementById('group-chat-online').innerText = count + ' online';
+                document.getElementById('group-online-status').innerText = count + ' online';
+            });
+        }
+        
+        function loadActivePollsCount() {
+            db.ref('polls').on('value', snapshot => {
+                let activeCount = 0;
+                snapshot.forEach(child => {
+                    if (child.val().active) {
+                        activeCount++;
+                    }
+                });
+                document.getElementById('active-polls-count').innerText = activeCount + ' active polls';
+            });
+        }
+        
+        function getUserName(userId) {
+            if (userDataCache[userId]) {
+                return userDataCache[userId].name;
+            }
+            
+            db.ref('users/' + userId).once('value').then(snapshot => {
+                if (snapshot.exists()) {
+                    const userName = snapshot.val().name || 'User';
+                    userDataCache[userId] = { name: userName };
+                    return userName;
+                }
+                return 'User';
+            });
+            
+            return 'User';
+        }
+        
+        let longPressTimer = null;
+        let currentLongPressMessage = null;
+        
+        function startLongPress(messageId, event) {
+            const message = groupMessages.find(m => m.id === messageId);
+            if (!message || message.userId !== user.uid) return;
+            
+            event.preventDefault();
+            currentLongPressMessage = messageId;
+            
+            const messageDiv = event.currentTarget;
+            messageDiv.classList.add('long-press-active');
+            
+            longPressTimer = setTimeout(() => {
+                deleteMessageLocally(messageId);
+                messageDiv.classList.remove('long-press-active');
+                longPressTimer = null;
+                currentLongPressMessage = null;
+            }, 500);
+        }
+        
+        function cancelLongPress(event) {
+            if (longPressTimer) {
+                clearTimeout(longPressTimer);
+                longPressTimer = null;
+            }
+            
+            if (currentLongPressMessage) {
+                const messageDiv = document.querySelector(`.group-message[data-id="${currentLongPressMessage}"]`);
+                if (messageDiv) {
+                    messageDiv.classList.remove('long-press-active');
+                }
+                currentLongPressMessage = null;
+            }
+        }
+        
+        function deleteMessageLocally(messageId) {
+            const message = groupMessages.find(m => m.id === messageId);
+            if (!message || message.userId !== user.uid) {
+                toast('You can only delete your own messages');
+                return;
+            }
+            
+            markMessageAsDeleted(messageId);
+            
+            const msgDiv = document.querySelector(`.group-message[data-id="${messageId}"]`);
+            if (msgDiv) {
+                msgDiv.style.animation = 'fadeOut 0.3s forwards';
+                setTimeout(() => {
+                    msgDiv.remove();
+                }, 300);
+            }
+            
+            groupMessages = groupMessages.filter(m => m.id !== messageId);
+            
+            toast('Message deleted from your device');
+        }
+        
+        function loadGroupMessages() {
+            const container = document.getElementById('group-chat-messages');
+            container.innerHTML = '';
+            
+            if (groupMessages.length > 0) {
+                groupMessages.sort((a, b) => a.timestamp - b.timestamp);
+                groupMessages.forEach(msg => {
+                    addGroupMessageToUI(msg);
+                });
+                scrollToBottom('group-chat-messages');
+            } else {
+                container.innerHTML = `
+                    <div style="text-align: center; color: #999; padding: 40px;">
+                        <i class="fas fa-comments" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                        <p>No messages yet</p>
+                        <p style="font-size: 0.8rem;">Be the first to say hello!</p>
+                    </div>
+                `;
+            }
+        }
+        
+        function addGroupMessageToUI(msg) {
+            const container = document.getElementById('group-chat-messages');
+            const messageDiv = document.createElement('div');
+            const isMe = msg.userId === user.uid;
+            
+            messageDiv.className = `group-message ${isMe ? 'group-user-message' : 'group-other-message'}`;
+            messageDiv.dataset.id = msg.id;
+            
+            if (isMe) {
+                messageDiv.addEventListener('touchstart', (e) => startLongPress(msg.id, e));
+                messageDiv.addEventListener('touchend', cancelLongPress);
+                messageDiv.addEventListener('touchcancel', cancelLongPress);
+                messageDiv.addEventListener('mousedown', (e) => startLongPress(msg.id, e));
+                messageDiv.addEventListener('mouseup', cancelLongPress);
+                messageDiv.addEventListener('mouseleave', cancelLongPress);
+            }
+            
+            const userName = msg.userName || getUserName(msg.userId);
+            const formattedTime = new Date(msg.timestamp).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+            
+            let contentHTML = '';
+            if (msg.type === 'image') {
+                contentHTML = `<img src="${msg.content}" class="group-message-image" onclick="viewImageFullscreen('${msg.content}')">`;
+                if (msg.text) {
+                    contentHTML += `<div class="group-message-content">${msg.text}</div>`;
+                }
+            } else if (msg.type === 'video') {
+                contentHTML = `
+                    <video src="${msg.content}" controls class="group-message-video"></video>
+                    ${msg.text ? `<div class="group-message-content">${msg.text}</div>` : ''}
+                `;
+            } else {
+                contentHTML = `<div class="group-message-content">${msg.text}</div>`;
+            }
+            
+            messageDiv.innerHTML = `
+                ${!isMe ? `<div class="group-message-sender">${userName}</div>` : ''}
+                ${contentHTML}
+                <div class="group-message-time">${formattedTime}</div>
+            `;
+            
+            container.appendChild(messageDiv);
+        }
+
+        function sendGroupMessage() {
+            const input = document.getElementById('group-message-input');
+            const text = input.value.trim();
+            if (!text) return;
+            
+            const userName = document.getElementById('prof-name').innerText;
+            
+            db.ref('groupChat/messages').push({
+                userId: user.uid,
+                userName: userName,
+                text: text,
+                type: 'text',
+                timestamp: Date.now(),
+                isAdmin: false
+            }).then(() => {
+                input.value = '';
+                autoResizeTextarea(input);
+                scrollToBottom('group-chat-messages');
+            }).catch(err => toast('Error: ' + err.message));
+        }
+        
+        function uploadGroupImage(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            if (file.size > 5 * 1024 * 1024) {
+                toast('Image too large (max 5MB)');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const userName = document.getElementById('prof-name').innerText;
+                
+                db.ref('groupChat/messages').push({
+                    userId: user.uid,
+                    userName: userName,
+                    content: e.target.result,
+                    type: 'image',
+                    timestamp: Date.now(),
+                    isAdmin: false
+                }).then(() => {
+                    toast('Image sent');
+                    scrollToBottom('group-chat-messages');
+                }).catch(err => toast('Error: ' + err.message));
+            };
+            reader.readAsDataURL(file);
+            
+            event.target.value = '';
+        }
+        
+        function uploadGroupVideo(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            if (file.size > 10 * 1024 * 1024) {
+                toast('Video too large (max 10MB)');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const userName = document.getElementById('prof-name').innerText;
+                
+                db.ref('groupChat/messages').push({
+                    userId: user.uid,
+                    userName: userName,
+                    content: e.target.result,
+                    type: 'video',
+                    timestamp: Date.now(),
+                    isAdmin: false
+                }).then(() => {
+                    toast('Video sent');
+                    scrollToBottom('group-chat-messages');
+                }).catch(err => toast('Error: ' + err.message));
+            };
+            reader.readAsDataURL(file);
+            
+            event.target.value = '';
+        }
+        
+        function viewImageFullscreen(imageUrl) {
+            const modal = document.createElement('div');
+            modal.style.position = 'fixed';
+            modal.style.inset = '0';
+            modal.style.background = 'rgba(0,0,0,0.95)';
+            modal.style.zIndex = '10001';
+            modal.style.display = 'flex';
+            modal.style.alignItems = 'center';
+            modal.style.justifyContent = 'center';
+            modal.style.flexDirection = 'column';
+            
+            modal.innerHTML = `
+                <img src="${imageUrl}" style="max-width: 90vw; max-height: 80vh; object-fit: contain; border-radius: 10px;">
+                <button onclick="this.parentElement.remove()" style="position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.2); border: none; color: white; width: 40px; height: 40px; border-radius: 50%; font-size: 1.2rem; cursor: pointer;">
+                    <i class="fas fa-times"></i>
+                </button>
+                <button onclick="downloadImage('${imageUrl}')" style="margin-top: 20px; background: var(--primary-grad); color: white; border: none; padding: 10px 20px; border-radius: 25px; cursor: pointer;">
+                    <i class="fas fa-download"></i> Download
+                </button>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+        
+        function downloadImage(imageUrl) {
+            const link = document.createElement('a');
+            link.href = imageUrl;
+            link.download = 'group-chat-image-' + Date.now() + '.jpg';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // ==================== POLLS FUNCTIONS ====================
+        function openPolls() {
+            nav('polls');
+        }
+        
+        function loadPolls() {
+            db.ref('polls').on('value', snapshot => {
+                const pollsList = document.getElementById('polls-list');
+                const noPolls = document.getElementById('no-polls');
+                
+                if (!snapshot.exists()) {
+                    pollsList.innerHTML = '';
+                    noPolls.style.display = 'block';
+                    return;
+                }
+                
+                noPolls.style.display = 'none';
+                pollsList.innerHTML = '';
+                
+                snapshot.forEach(child => {
+                    const poll = { id: child.key, ...child.val() };
+                    if (poll.active) {
+                        renderPoll(poll);
+                    }
+                });
+                
+                loadActivePollsCount();
+            });
+        }
+        
+        function renderPoll(poll) {
+            const pollsList = document.getElementById('polls-list');
+            const userAnswer = currentPollAnswers[poll.id];
+            const hasAnswered = userAnswer !== undefined;
+            
+            if (!hasAnswered && user) {
+                db.ref('pollAnswers/' + poll.id + '/' + user.uid).once('value', snapshot => {
+                    if (snapshot.exists()) {
+                        currentPollAnswers[poll.id] = snapshot.val().answer;
+                        renderPoll(poll);
+                    }
+                });
+            }
+            
+            const div = document.createElement('div');
+            div.className = 'card';
+            div.style.marginBottom = '20px';
+            
+            let optionsHTML = '';
+            poll.options.forEach((opt, index) => {
+                const votes = poll.votes && poll.votes[index] ? poll.votes[index] : 0;
+                const totalVotes = poll.totalVotes || 0;
+                const percentage = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
+                const isCorrect = index === poll.correctAnswer;
+                
+                optionsHTML += `
+                    <div class="poll-option 
+                        ${userAnswer === index ? 'selected' : ''} 
+                        ${hasAnswered && isCorrect ? 'correct' : ''} 
+                        ${hasAnswered && userAnswer === index && userAnswer !== poll.correctAnswer ? 'wrong' : ''}"
+                        onclick="${!hasAnswered ? `selectPollOption('${poll.id}', ${index})` : ''}"
+                        ${hasAnswered ? 'disabled' : ''}>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span>${opt}</span>
+                            ${hasAnswered ? `<span style="font-size: 0.8rem; color: #666;">${votes} votes (${percentage}%)</span>` : ''}
+                        </div>
+                        ${hasAnswered && isCorrect ? '<div style="color: #00B894; font-size: 0.8rem; margin-top: 5px;"><i class="fas fa-check-circle"></i> Correct Answer</div>' : ''}
+                    </div>
+                `;
+            });
+            
+            div.innerHTML = `
+                <div class="card-body">
+                    <h3 style="color: #2D3436; margin-bottom: 15px; font-size: 1.1rem;">${poll.question}</h3>
+                    <div id="poll-options-${poll.id}">
+                        ${optionsHTML}
+                    </div>
+                    ${!hasAnswered ? `
+                        <p style="font-size: 0.8rem; color: #888; text-align: center; margin-top: 10px;">Click an option to vote (auto-submit)</p>
+                    ` : `
+                        <div style="margin-top: 15px; text-align: center;">
+                            <div style="color: ${userAnswer === poll.correctAnswer ? '#00B894' : '#FF6B6B'}; font-weight: 600;">
+                                <i class="fas ${userAnswer === poll.correctAnswer ? 'fa-check-circle' : 'fa-times-circle'}"></i>
+                                ${userAnswer === poll.correctAnswer ? 'Correct! Well done!' : 'Incorrect. Better luck next time!'}
+                            </div>
+                            <button class="btn-outline" style="margin-top: 10px;" onclick="viewPollResults('${poll.id}')">View Results</button>
+                        </div>
+                    `}
+                    <div style="font-size: 0.8rem; color: #888; margin-top: 10px;">
+                        Created by Admin • ${poll.totalVotes || 0} total votes
+                    </div>
+                </div>
+            `;
+            
+            pollsList.appendChild(div);
+        }
+        
+        function selectPollOption(pollId, optionIndex) {
+            currentPollAnswers[pollId] = optionIndex;
+            submitPollAnswer(pollId);
+        }
+        
+        function submitPollAnswer(pollId) {
+            const answer = currentPollAnswers[pollId];
+            if (answer === undefined) {
+                toast('Please select an option first');
+                return;
+            }
+            
+            db.ref('pollAnswers/' + pollId + '/' + user.uid).set({
+                answer: answer,
+                timestamp: Date.now(),
+                userName: document.getElementById('prof-name').innerText
+            }).then(() => {
+                db.ref('polls/' + pollId + '/votes/' + answer).transaction(current => (current || 0) + 1);
+                db.ref('polls/' + pollId + '/totalVotes').transaction(current => (current || 0) + 1);
+                
+                db.ref('polls/' + pollId).once('value', snapshot => {
+                    const poll = snapshot.val();
+                    if (answer === poll.correctAnswer) {
+                        showPollSuccessAnimation();
+                        toast('Correct answer! 🎉');
+                    } else {
+                        showPollErrorAnimation();
+                        toast('Incorrect answer. Try again next time!');
+                    }
+                    
+                    renderPoll({ id: pollId, ...poll });
+                });
+            }).catch(err => toast('Error: ' + err.message));
+        }
+        
+        function viewPollResults(pollId) {
+            db.ref('polls/' + pollId).once('value', snapshot => {
+                const poll = snapshot.val();
+                document.getElementById('poll-result-title').innerText = poll.question;
+                
+                let resultsHTML = '';
+                poll.options.forEach((opt, index) => {
+                    const votes = poll.votes && poll.votes[index] ? poll.votes[index] : 0;
+                    const totalVotes = poll.totalVotes || 0;
+                    const percentage = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
+                    const isCorrect = index === poll.correctAnswer;
+                    
+                    resultsHTML += `
+                        <div style="margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span style="font-weight: ${isCorrect ? '600' : '500'}; color: ${isCorrect ? '#00B894' : '#2D3436'}">
+                                    ${opt} ${isCorrect ? '✓' : ''}
+                                </span>
+                                <span>${votes} votes (${percentage}%)</span>
+                            </div>
+                            <div style="height: 10px; background: #f0f0f0; border-radius: 5px; overflow: hidden;">
+                                <div style="height: 100%; width: ${percentage}%; background: ${isCorrect ? '#00B894' : '#6C63FF'};"></div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                document.getElementById('poll-result-content').innerHTML = resultsHTML;
+                document.getElementById('poll-result-modal').style.display = 'flex';
+            });
+        }
+        
+        function showPollSuccessAnimation() {
+            showConfetti();
+            setTimeout(() => {
+                const modal = document.getElementById('confetti-modal');
+                const content = modal.querySelector('.pop-card');
+                content.innerHTML = `
+                    <h1 style="font-size:3rem; margin-bottom:10px;">🎉</h1>
+                    <h2 style="color:#2D3436; margin-bottom:10px;">Correct Answer!</h2>
+                    <p style="color:#888;">Congratulations! You got it right!</p>
+                    <button class="btn" style="margin-top: 20px;" onclick="document.getElementById('confetti-modal').style.display='none'">Continue</button>
+                `;
+            }, 100);
+        }
+        
+        function showPollErrorAnimation() {
+            const modal = document.getElementById('confetti-modal');
+            modal.style.display = 'flex';
+            const content = modal.querySelector('.pop-card');
+            content.innerHTML = `
+                <h1 style="font-size:3rem; margin-bottom:10px;">❌</h1>
+                <h2 style="color:#2D3436; margin-bottom:10px;">Incorrect Answer</h2>
+                <p style="color:#888;">Don't worry, try again next time!</p>
+                <button class="btn" style="margin-top: 20px; background: #FF6B6B;" onclick="document.getElementById('confetti-modal').style.display='none'">OK</button>
+            `;
+        }
+
+        // ==================== TEST SYSTEM FUNCTIONS ====================
+        function loadTestData() {
+            db.ref('testCategories').on('value', snapshot => {
+                testCategories = {};
+                snapshot.forEach(child => {
+                    testCategories[child.key] = child.val();
+                });
+                loadTestCategories();
+            });
+            
+            db.ref('testTopics').on('value', snapshot => {
+                testTopics = {};
+                snapshot.forEach(child => {
+                    testTopics[child.key] = child.val();
+                });
+            });
+            
+            db.ref('testQuestions').on('value', snapshot => {
+                testQuestions = {};
+                snapshot.forEach(child => {
+                    testQuestions[child.key] = child.val();
+                });
+            });
+        }
+        
+        function loadTestCategories() {
+            const container = document.getElementById('test-categories-list');
+            container.innerHTML = '';
+            
+            if (Object.keys(testCategories).length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#999;">No test categories available</p>';
+                return;
+            }
+            
+            Object.entries(testCategories).forEach(([id, cat]) => {
+                container.innerHTML += `
+                    <div class="test-card" onclick="showTestTopics('${id}', '${cat.name}')">
+                        <div class="test-icon">
+                            <i class="fas fa-layer-group"></i>
+                        </div>
+                        <h4>${cat.name}</h4>
+                        ${cat.description ? `<p style="color:#888; font-size:0.85rem; margin-top:5px;">${cat.description}</p>` : ''}
+                    </div>
+                `;
+            });
+        }
+        
+        function showTestTopics(categoryId, categoryName) {
+            document.getElementById('test-categories-list').style.display = 'none';
+            document.getElementById('test-topics-list').style.display = 'block';
+            document.getElementById('current-test-category-title').innerText = categoryName + ' - Topics';
+            
+            const container = document.getElementById('test-topics-container');
+            container.innerHTML = '';
+            
+            const topics = Object.entries(testTopics).filter(([id, topic]) => topic.categoryId === categoryId);
+            
+            if (topics.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#999;">No topics in this category</p>';
+                return;
+            }
+            
+            // Check which topics are already completed
+            const completed = completedTests[categoryId] || {};
+            
+            topics.forEach(([id, topic]) => {
+                const isCompleted = completed[id] !== undefined;
+                container.innerHTML += `
+                    <div class="test-topic-card ${isCompleted ? 'disabled' : ''}" onclick="${!isCompleted ? `startTest('${id}', '${topic.name}', ${topic.timer})` : ''}">
+                        <div style="display: flex; justify-content: space-between;">
+                            <h4>${topic.name}</h4>
+                            <span style="color: var(--test); font-weight:600;">${topic.totalQuestions || 0} Q</span>
+                        </div>
+                        <div style="font-size:0.85rem; color:#888; margin-top:8px;">
+                            <i class="fas fa-clock"></i> ${topic.timer}s per question
+                            ${isCompleted ? '<span style="color:#00B894; margin-left:10px;"><i class="fas fa-check-circle"></i> Completed</span>' : ''}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+        
+        function showTestCategories() {
+            document.getElementById('test-categories-list').style.display = 'block';
+            document.getElementById('test-topics-list').style.display = 'none';
+        }
+        
+        function switchTestTab(tab) {
+            document.querySelectorAll('.test-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.test-tab-content').forEach(c => c.classList.remove('active'));
+            
+            if (tab === 'question') {
+                document.querySelector('.test-tab[onclick="switchTestTab(\'question\')"]').classList.add('active');
+                document.getElementById('test-question-tab').classList.add('active');
+                loadTestCategories();
+            } else if (tab === 'answer') {
+                document.querySelector('.test-tab[onclick="switchTestTab(\'answer\')"]').classList.add('active');
+                document.getElementById('test-answer-tab').classList.add('active');
+                loadCompletedTestsList();
+            } else if (tab === 'leaderboard') {
+                document.querySelector('.test-tab[onclick="switchTestTab(\'leaderboard\')"]').classList.add('active');
+                document.getElementById('test-leaderboard-tab').classList.add('active');
+                loadLeaderboardCategories();
+            }
+        }
+        
+        function loadCompletedTests() {
+            db.ref('testResults/' + user.uid).once('value', snapshot => {
+                completedTests = snapshot.val() || {};
+            });
+        }
+        
+        function loadCompletedTestsList() {
+            const container = document.getElementById('completed-tests-list');
+            container.innerHTML = '';
+            
+            if (Object.keys(completedTests).length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#999; padding:20px;">No completed tests yet</p>';
+                return;
+            }
+            
+            // Group by category
+            const byCategory = {};
+            Object.entries(completedTests).forEach(([categoryId, topics]) => {
+                byCategory[categoryId] = topics;
+            });
+            
+            Object.entries(byCategory).forEach(([categoryId, topics]) => {
+                const categoryName = testCategories[categoryId]?.name || 'Unknown';
+                container.innerHTML += `<h4 style="margin:15px 0 5px; color:var(--primary);">${categoryName}</h4>`;
+                
+                Object.entries(topics).forEach(([topicId, result]) => {
+                    const topicName = testTopics[topicId]?.name || 'Unknown';
+                    container.innerHTML += `
+                        <div class="test-topic-card" onclick="viewTestAnswers('${categoryId}', '${topicId}', '${topicName}')">
+                            <div style="display: flex; justify-content: space-between;">
+                                <div>
+                                    <h4>${topicName}</h4>
+                                    <div style="font-size:0.8rem; color:#888;">
+                                        Score: ${result.score}/${result.total} | ${result.percentage}%
+                                    </div>
+                                </div>
+                                <span style="color:${result.percentage >= 60 ? '#00B894' : '#FF6B6B'};">
+                                    ${result.percentage >= 60 ? 'Passed' : 'Failed'}
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+        }
+        
+        function showCompletedTests() {
+            document.getElementById('completed-tests-list').style.display = 'block';
+            document.getElementById('test-answers-review').style.display = 'none';
+        }
+        
+        function viewTestAnswers(categoryId, topicId, topicName) {
+            document.getElementById('completed-tests-list').style.display = 'none';
+            document.getElementById('test-answers-review').style.display = 'block';
+            document.getElementById('current-test-review-title').innerText = topicName + ' - Review';
+            
+            const container = document.getElementById('answers-container');
+            container.innerHTML = '<p>Loading answers...</p>';
+            
+            db.ref('testResults/' + user.uid + '/' + categoryId + '/' + topicId + '/answers').once('value', snapshot => {
+                const answers = snapshot.val() || [];
+                container.innerHTML = '';
+                
+                if (answers.length === 0) {
+                    container.innerHTML = '<p style="text-align:center; color:#999;">No answers found</p>';
+                    return;
+                }
+                
+                // Get questions for this topic
+                db.ref('testQuestions').orderByChild('topicId').equalTo(topicId).once('value', qSnapshot => {
+                    const questions = [];
+                    qSnapshot.forEach(child => {
+                        questions.push({ id: child.key, ...child.val() });
+                    });
+                    
+                    answers.forEach((answer, index) => {
+                        const question = questions.find(q => q.id === answer.questionId);
+                        if (!question) return;
+                        
+                        const isCorrect = answer.selected === question.correct;
+                        
+                        container.innerHTML += `
+                            <div class="answer-review-item ${isCorrect ? 'correct' : 'wrong'}">
+                                <div class="answer-review-question">Q${index+1}: ${question.text}</div>
+                                ${question.image ? `<img src="${question.image}" style="max-width:100%; max-height:150px; border-radius:8px; margin:10px 0;">` : ''}
+                                <div class="answer-review-options">
+                                    ${Object.entries(question.options).map(([key, value]) => `
+                                        <div class="answer-review-option 
+                                            ${answer.selected === key ? 'user-selected' : ''} 
+                                            ${question.correct === key ? 'correct' : ''}
+                                            ${answer.selected === key && answer.selected !== question.correct ? 'wrong' : ''}">
+                                            <span style="font-weight:600;">${key}:</span> ${value}
+                                            ${question.correct === key ? ' <span style="color:#00B894;">✓</span>' : ''}
+                                            ${answer.selected === key ? ' <span style="color:var(--primary);">(Your answer)</span>' : ''}
+                                        </div>
+                                    `).join('')}
+                                </div>
+                                <div class="answer-review-status ${isCorrect ? 'correct' : 'wrong'}">
+                                    <i class="fas ${isCorrect ? 'fa-check-circle' : 'fa-times-circle'}"></i>
+                                    ${isCorrect ? 'Correct' : 'Incorrect'}
+                                </div>
+                            </div>
+                        `;
+                    });
+                });
+            });
+        }
+        
+        function loadLeaderboardCategories() {
+            const select = document.getElementById('leaderboard-category');
+            select.innerHTML = '<option value="">Select Category</option>';
+            
+            Object.entries(testCategories).forEach(([id, cat]) => {
+                select.innerHTML += `<option value="${id}">${cat.name}</option>`;
+            });
+        }
+        
+        function loadLeaderboardTopics() {
+            const categoryId = document.getElementById('leaderboard-category').value;
+            const topicSelect = document.getElementById('leaderboard-topic');
+            topicSelect.innerHTML = '<option value="">Select Topic</option>';
+            
+            if (!categoryId) return;
+            
+            Object.entries(testTopics).forEach(([id, topic]) => {
+                if (topic.categoryId === categoryId) {
+                    topicSelect.innerHTML += `<option value="${id}">${topic.name}</option>`;
+                }
+            });
+        }
+        
+        function loadLeaderboard() {
+            const topicId = document.getElementById('leaderboard-topic').value;
+            const container = document.getElementById('leaderboard-container');
+            const userRankContainer = document.getElementById('user-rank-container');
+            
+            if (!topicId) {
+                container.innerHTML = '<p style="text-align:center; color:#999;">Select a topic to view leaderboard</p>';
+                userRankContainer.innerHTML = '';
+                return;
+            }
+            
+            container.innerHTML = '<p>Loading...</p>';
+            
+            db.ref('testResults').once('value', snapshot => {
+                const leaderboard = [];
+                
+                snapshot.forEach(userSnapshot => {
+                    const userId = userSnapshot.key;
+                    const userResults = userSnapshot.val();
+                    
+                    // Find result for this topic
+                    let userScore = null;
+                    let userTime = null;
+                    
+                    Object.entries(userResults).forEach(([categoryId, topics]) => {
+                        Object.entries(topics).forEach(([tid, result]) => {
+                            if (tid === topicId) {
+                                userScore = result.score;
+                                userTime = result.timeTaken;
+                            }
+                        });
+                    });
+                    
+                    if (userScore !== null) {
+                        // Get user details
+                        db.ref('users/' + userId).once('value', uSnapshot => {
+                            const userData = uSnapshot.val() || { name: 'User' };
+                            leaderboard.push({
+                                userId: userId,
+                                name: userData.name || 'User',
+                                profileImage: userData.profileImage || null,
+                                score: userScore,
+                                timeTaken: userTime
+                            });
+                            
+                            // Sort and display after we have enough data
+                            if (leaderboard.length === snapshot.numChildren()) {
+                                displayLeaderboard(leaderboard, topicId);
+                            }
+                        });
+                    }
+                });
+                
+                // If no results yet
+                if (leaderboard.length === 0) {
+                    container.innerHTML = '<p style="text-align:center; color:#999;">No results yet for this topic</p>';
+                }
+            });
+        }
+        
+        function displayLeaderboard(leaderboard, topicId) {
+            const container = document.getElementById('leaderboard-container');
+            const userRankContainer = document.getElementById('user-rank-container');
+            
+            // Sort: higher score first, then lower time
+            leaderboard.sort((a, b) => {
+                if (a.score !== b.score) return b.score - a.score;
+                return a.timeTaken - b.timeTaken;
+            });
+            
+            // Display top 20
+            container.innerHTML = '';
+            leaderboard.slice(0, 20).forEach((entry, index) => {
+                const rank = index + 1;
+                let rankClass = '';
+                let crownIcon = '';
+                
+                if (rank === 1) {
+                    rankClass = 'gold';
+                    crownIcon = '<span class="crown-icon">👑</span>';
+                } else if (rank === 2) {
+                    rankClass = 'silver';
+                } else if (rank === 3) {
+                    rankClass = 'bronze';
+                }
+                
+                container.innerHTML += `
+                    <div class="leaderboard-item">
+                        <div class="leaderboard-rank ${rankClass}">${rank}</div>
+                        ${entry.profileImage ? 
+                            `<img src="${entry.profileImage}" class="leaderboard-user-img">` : 
+                            `<div style="width:40px; height:40px; background:#eee; border-radius:50%; margin-right:15px; display:flex; align-items:center; justify-content:center;">
+                                <i class="fas fa-user" style="color:#aaa;"></i>
+                            </div>`
+                        }
+                        <div class="leaderboard-user-info">
+                            <div class="leaderboard-user-name">${entry.name} ${crownIcon}</div>
+                            <div class="leaderboard-stats">Score: ${entry.score} | Time: ${formatTime(entry.timeTaken)}</div>
+                        </div>
+                        <div class="leaderboard-score">${entry.score}</div>
+                    </div>
+                `;
+            });
+            
+            // Find current user's rank
+            const userIndex = leaderboard.findIndex(entry => entry.userId === user.uid);
+            if (userIndex >= 20) {
+                const userEntry = leaderboard[userIndex];
+                userRankContainer.innerHTML = `
+                    <div class="user-rank-card">
+                        <h3>Your Rank</h3>
+                        <div style="font-size:2rem; margin:10px 0;">#${userIndex + 1}</div>
+                        <div>${userEntry.name}</div>
+                        <div>Score: ${userEntry.score} | Time: ${formatTime(userEntry.timeTaken)}</div>
+                    </div>
+                `;
+            } else {
+                userRankContainer.innerHTML = '';
+            }
+        }
+        
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+        
+        function startTest(topicId, topicName, timerPerQuestion) {
+            // Check if already completed
+            const categoryId = Object.keys(testCategories).find(id => 
+                Object.values(testTopics).some(t => t.id === topicId && t.categoryId === id)
+            );
+            
+            if (completedTests[categoryId] && completedTests[categoryId][topicId]) {
+                toast('You have already taken this test');
+                return;
+            }
+            
+            // Load questions
+            db.ref('testQuestions').orderByChild('topicId').equalTo(topicId).once('value', snapshot => {
+                const questions = [];
+                snapshot.forEach(child => {
+                    questions.push({ id: child.key, ...child.val() });
+                });
+                
+                if (questions.length === 0) {
+                    toast('No questions in this test');
+                    return;
+                }
+                
+                // Shuffle questions
+                questions.sort(() => Math.random() - 0.5);
+                
+                currentTest = {
+                    topicId: topicId,
+                    topicName: topicName,
+                    categoryId: categoryId,
+                    questions: questions,
+                    currentIndex: 0,
+                    timerPerQuestion: timerPerQuestion,
+                    startTime: Date.now(),
+                    answers: [],
+                    totalQuestions: questions.length
+                };
+                
+                testAnswers = [];
+                currentQuestionIndex = 0;
+                testLocked = false;
+                blockTest = false;
+                
+                document.getElementById('test-container').style.display = 'flex';
+                document.getElementById('test-topic-title').innerText = topicName;
+                
+                showQuestion(0);
+                startQuestionTimer();
+                
+                // Anti-cheat: detect when app is hidden
+                document.addEventListener('visibilitychange', handleVisibilityChange);
+            });
+        }
+        
+        function handleVisibilityChange() {
+            if (document.hidden && currentTest && !testLocked) {
+                // User minimized the app - block test
+                blockTest = true;
+                endTest(true); // true = cheat detected
+            }
+        }
+        
+        function showQuestion(index) {
+            if (!currentTest) return;
+            
+            const question = currentTest.questions[index];
+            if (!question) return;
+            
+            const area = document.getElementById('test-question-area');
+            const progress = ((index + 1) / currentTest.totalQuestions) * 100;
+            document.getElementById('test-progress-bar').style.width = progress + '%';
+            
+            let optionsHTML = '';
+            Object.entries(question.options).forEach(([key, value]) => {
+                optionsHTML += `
+                    <div class="test-option" onclick="selectOption('${key}')" id="opt-${key}">
+                        <span style="font-weight:600;">${key}:</span> ${value}
+                    </div>
+                `;
+            });
+            
+            area.innerHTML = `
+                <div style="margin-bottom:20px; color:#888;">Question ${index+1}/${currentTest.totalQuestions}</div>
+                <div class="test-question-text">${question.text}</div>
+                ${question.image ? `<img src="${question.image}" class="test-question-image">` : ''}
+                <div style="margin-top:20px;">
+                    ${optionsHTML}
+                </div>
+            `;
+            
+            // Highlight selected option if any
+            const answer = testAnswers[index];
+            if (answer) {
+                const opt = document.getElementById(`opt-${answer.selected}`);
+                if (opt) opt.classList.add('selected');
+            }
+        }
+        
+        function selectOption(optionKey) {
+            if (!currentTest || testLocked) return;
+            
+            const index = currentQuestionIndex;
+            const question = currentTest.questions[index];
+            
+            // Check if already answered
+            if (testAnswers[index]) {
+                // Allow changing answer
+                const oldAnswer = testAnswers[index].selected;
+                const oldOpt = document.getElementById(`opt-${oldAnswer}`);
+                if (oldOpt) oldOpt.classList.remove('selected');
+            }
+            
+            // Save answer
+            testAnswers[index] = {
+                questionId: question.id,
+                selected: optionKey,
+                correct: question.correct,
+                isCorrect: optionKey === question.correct
+            };
+            
+            // Highlight selected
+            const opt = document.getElementById(`opt-${optionKey}`);
+            if (opt) opt.classList.add('selected');
+            
+            // Move to next question after short delay
+            setTimeout(() => {
+                moveToNextQuestion();
+            }, 300);
+        }
+        
+        function moveToNextQuestion() {
+            if (!currentTest) return;
+            
+            clearInterval(testTimer);
+            
+            if (currentQuestionIndex + 1 < currentTest.questions.length) {
+                currentQuestionIndex++;
+                showQuestion(currentQuestionIndex);
+                startQuestionTimer();
+            } else {
+                // Test complete
+                endTest(false);
+            }
+        }
+        
+        function startQuestionTimer() {
+            if (!currentTest) return;
+            
+            let timeLeft = currentTest.timerPerQuestion;
+            const timerEl = document.getElementById('test-timer');
+            
+            testTimer = setInterval(() => {
+                timeLeft--;
+                timerEl.innerText = formatTimeLeft(timeLeft);
+                
+                if (timeLeft <= 0) {
+                    clearInterval(testTimer);
+                    
+                    // Auto-move to next (mark as incorrect)
+                    const index = currentQuestionIndex;
+                    if (!testAnswers[index]) {
+                        // No answer selected - mark as incorrect
+                        const question = currentTest.questions[index];
+                        testAnswers[index] = {
+                            questionId: question.id,
+                            selected: null,
+                            correct: question.correct,
+                            isCorrect: false
+                        };
+                    }
+                    
+                    moveToNextQuestion();
+                }
+            }, 1000);
+        }
+        
+        function formatTimeLeft(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+        
+        function endTest(cheatDetected) {
+            clearInterval(testTimer);
+            testLocked = true;
+            
+            if (cheatDetected) {
+                document.getElementById('test-container').style.display = 'none';
+                document.getElementById('test-warning').style.display = 'flex';
+                
+                // Block test permanently
+                const categoryId = currentTest.categoryId;
+                const topicId = currentTest.topicId;
+                
+                // Save as blocked (0 score)
+                const timeTaken = Math.floor((Date.now() - currentTest.startTime) / 1000);
+                const result = {
+                    score: 0,
+                    total: currentTest.totalQuestions,
+                    percentage: 0,
+                    timeTaken: timeTaken,
+                    completedAt: Date.now(),
+                    answers: testAnswers
+                };
+                
+                const updatePath = `testResults/${user.uid}/${categoryId}/${topicId}`;
+                db.ref(updatePath).set(result);
+                
+                completedTests[categoryId] = completedTests[categoryId] || {};
+                completedTests[categoryId][topicId] = result;
+                
+                return;
+            }
+            
+            // Calculate score
+            let correctCount = 0;
+            testAnswers.forEach(answer => {
+                if (answer && answer.isCorrect) correctCount++;
+            });
+            
+            const totalQuestions = currentTest.totalQuestions;
+            const percentage = Math.round((correctCount / totalQuestions) * 100);
+            const timeTaken = Math.floor((Date.now() - currentTest.startTime) / 1000);
+            
+            const result = {
+                score: correctCount,
+                total: totalQuestions,
+                percentage: percentage,
+                timeTaken: timeTaken,
+                completedAt: Date.now(),
+                answers: testAnswers
+            };
+            
+            // Save to Firebase
+            const categoryId = currentTest.categoryId;
+            const topicId = currentTest.topicId;
+            const updatePath = `testResults/${user.uid}/${categoryId}/${topicId}`;
+            
+            db.ref(updatePath).set(result).then(() => {
+                completedTests[categoryId] = completedTests[categoryId] || {};
+                completedTests[categoryId][topicId] = result;
+                
+                // Show result
+                document.getElementById('test-container').style.display = 'none';
+                toast(`Test Complete! Score: ${correctCount}/${totalQuestions} (${percentage}%)`);
+                
+                // Show confetti if good score
+                if (percentage >= 80) {
+                    showConfetti();
+                }
+            });
+            
+            // Update leaderboard trigger (firebase will update automatically)
+        }
+        
+        function exitTest() {
+            if (confirm('Are you sure you want to exit? Your progress will be lost.')) {
+                clearInterval(testTimer);
+                document.getElementById('test-container').style.display = 'none';
+                document.removeEventListener('visibilitychange', handleVisibilityChange);
+                currentTest = null;
+            }
+        }
+
+        function scrollToBottom(containerId) {
+            const container = document.getElementById(containerId);
+            if (container) {
+                container.scrollTop = container.scrollHeight;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatTab = document.querySelector('.nav-icon[onclick*="nav(\'chat\')"]');
+            if (chatTab) {
+                chatTab.onclick = function() { nav('chat'); };
+            }
+            
+            const profileTab = document.querySelector('.nav-icon[onclick*="nav(\'profile\')"]');
+            if (profileTab) {
+                profileTab.onclick = function() { nav('profile'); };
+            }
+            
+            loadBadgeState();
+            
+            window.addEventListener('beforeunload', function() {
+                if (user) {
+                    db.ref('Presence/' + user.uid).set({
+                        online: false,
+                        lastSeen: Date.now()
+                    });
+                }
+            });
+        });
+
+        // ========== BACK BUTTON CONTROLLER (Android WebView) ==========
+        (function() {
+            history.pushState(null, null, location.href);
+
+            const modalIds = [
+                'modal-course',
+                'modal-free-video',
+                'modal-pay',
+                'modal-edit',
+                'modal-policy',
+                'poll-result-modal'
+            ];
+
+            function getVisibleModal() {
+                for (let id of modalIds) {
+                    const el = document.getElementById(id);
+                    if (el && (el.style.display === 'flex' || el.style.display === 'block')) {
+                        return id;
+                    }
+                }
+                return null;
+            }
+
+            function getVisibleScreen() {
+                const screens = document.querySelectorAll('.screen');
+                for (let screen of screens) {
+                    if (screen.style.display === 'block') {
+                        return screen.id;
+                    }
+                }
+                return 'tab-home';
+            }
+
+            function forceCloseTest() {
+                const testContainer = document.getElementById('test-container');
+                if (!testContainer) return;
+                testContainer.style.display = 'none';
+                if (typeof testTimer !== 'undefined' && testTimer) {
+                    clearInterval(testTimer);
+                    testTimer = null;
+                }
+                document.removeEventListener('visibilitychange', handleVisibilityChange);
+                if (typeof currentTest !== 'undefined') {
+                    currentTest = null;
+                }
+            }
+
+            function forceCloseGroupChat() {
+                const groupChat = document.getElementById('group-chat-container');
+                if (groupChat) groupChat.style.display = 'none';
+                const attachMenu = document.getElementById('attachment-menu');
+                if (attachMenu) attachMenu.style.display = 'none';
+            }
+
+            window.addEventListener('popstate', function(event) {
+                const groupChatVisible = document.getElementById('group-chat-container')?.style.display === 'flex';
+                const testVisible = document.getElementById('test-container')?.style.display === 'flex';
+                const modalId = getVisibleModal();
+                const pollsVisible = document.getElementById('tab-polls')?.style.display === 'block';
+
+                if (groupChatVisible) {
+                    forceCloseGroupChat();
+                    history.pushState(null, null, location.href);
+                    event.preventDefault();
+                }
+                else if (testVisible) {
+                    forceCloseTest();
+                    history.pushState(null, null, location.href);
+                    event.preventDefault();
+                }
+                else if (modalId) {
+                    if (typeof closeModal === 'function') {
+                        closeModal(modalId);
+                    } else {
+                        document.getElementById(modalId).style.display = 'none';
+                    }
+                    history.pushState(null, null, location.href);
+                    event.preventDefault();
+                }
+                else if (pollsVisible) {
+                    if (typeof nav === 'function') {
+                        nav('chat');
+                    } else {
+                        document.getElementById('tab-polls').style.display = 'none';
+                        document.getElementById('tab-chat').style.display = 'block';
+                    }
+                    history.pushState(null, null, location.href);
+                    event.preventDefault();
+                }
+                else {
+                    const currentScreen = getVisibleScreen();
+                    if (currentScreen !== 'tab-home') {
+                        if (typeof nav === 'function') {
+                            nav('home');
+                        } else {
+                            document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
+                            document.getElementById('tab-home').style.display = 'block';
+                        }
+                        history.pushState(null, null, location.href);
+                        event.preventDefault();
+                    } else {
+                        if (confirm('Do you want to exit the app?')) {
+                            if (typeof user !== 'undefined' && user) {
+                                firebase.database().ref('Presence/' + user.uid).set({
+                                    online: false,
+                                    lastSeen: Date.now()
+                                });
+                                firebase.database().ref('groupChat/online/' + user.uid).remove();
+                            }
+                        } else {
+                            history.pushState(null, null, location.href);
+                            event.preventDefault();
+                        }
+                    }
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
